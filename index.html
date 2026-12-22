@@ -3,7 +3,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>GRAMSIECO LIMITED — General Bill (Other Bill)</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --primary: #0f172a;
@@ -355,6 +354,26 @@ input[readonly], select:disabled, textarea[readonly] {
   border-radius: 4px;
   border: 1px solid #e2e8f0;
 }
+.attach-thumb .pdf-tile {
+  width: 100%;
+  height: 110px;
+  border-radius: 4px;
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  gap: 4px;
+}
+.attach-thumb .pdf-tile small {
+  font-size: 10px;
+  font-weight: 600;
+  color: #7f1d1d;
+}
 .attach-thumb .cap {
   font-size: 11px;
   color: #475569;
@@ -502,7 +521,7 @@ input[readonly], select:disabled, textarea[readonly] {
         <div>
           <h1>GRAMSIECO LIMITED</h1>
           <div class="sub">General Bill / Other Expense Voucher (জেনারেল বিল ভাউচার)</div>
-          <span class="badge-stage">Two-Stage Approval + Multi-Job + Merged PDF (v3.4)</span>
+          <span class="badge-stage">Two-Stage Approval + Multi-Job + Folder Attachments (v3.5)</span>
         </div>
         <button type="button" class="btn-refresh" id="btnRefreshDir" onclick="manualRefreshDirectory()">↻ রিফ্রেশ</button>
       </div>
@@ -596,11 +615,11 @@ input[readonly], select:disabled, textarea[readonly] {
   <div class="card">
     <div class="section-title">
       <span>৩. বিলের মেমো / রসিদ সংযুক্তি (Supporting Bills / Memos)</span>
-      <span id="attachCountBadge" style="font-size:12px;color:#0f766e;">0 / 8 পেজ</span>
+      <span id="attachCountBadge" style="font-size:12px;color:#0f766e;">0 / 20 ফাইল</span>
     </div>
     <div class="upload-box">
-      <input type="file" id="attachFileInput" accept="image/jpeg,image/png,application/pdf" multiple onchange="handleAttachmentSelect(event)">
-      <div class="hint">JPG, PNG ছবি অথবা PDF ফাইল আপলোড করুন (সর্বোচ্চ ৮ পেজ; সব পেজ মূল ভাউচারের সাথে মার্জ হয়ে এক PDF তৈরি হবে)।</div>
+      <input type="file" id="attachFileInput" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onchange="handleAttachmentSelect(event)">
+      <div class="hint">JPG, PNG ছবি অথবা PDF ফাইল আপলোড করুন (সর্বোচ্চ ২০টি ফাইল / মোট ১৫ MB; PDF অরিজিনাল ফরম্যাটে এবং ছবি হালকা কম্প্রেস হয়ে সরাসরি ভাউচার ফোল্ডারে জমা হবে)।</div>
       <div class="attach-status" id="attachStatus"></div>
     </div>
     <div class="attach-grid" id="attachPreviewGrid"></div>
@@ -619,24 +638,20 @@ input[readonly], select:disabled, textarea[readonly] {
     </div>
   </div>
 
-  <button type="submit" class="btn-submit" id="btnSubmit">জেনারেল বিল সাবমিট ও মার্জড PDF ডাউনলোড করুন</button>
+  <button type="submit" class="btn-submit" id="btnSubmit">জেনারেল বিল সাবমিট ও ভাউচার PDF ডাউনলোড করুন</button>
 </form>
 
   </div>  <div class="overlay" id="loadingOverlay">
     <div class="spinner-box">
       <div class="spinner"></div>
-      <div class="spinner-msg" id="spinnerMsg">জেনারেল বিল ও অ্যাটাচমেন্ট মার্জ করে PDF তৈরি হচ্ছে...</div>
-      <div class="spinner-sub">Generating merged PDF and archiving, please wait...</div>
+      <div class="spinner-msg" id="spinnerMsg">ভাউচার PDF তৈরি ও ফাইলগুলো ফোল্ডারে আপলোড হচ্ছে...</div>
+      <div class="spinner-sub">Generating voucher PDF and uploading attachments to Drive folder, please wait...</div>
     </div>
   </div>  <script>
     // Deploy Code.gs.Data of General Bill as Web App (Execute as: Me, Who has access: Anyone)
     // and paste its exact /exec URL below before uploading this file to GitHub Pages:
     const API_URL = "https://script.google.com/macros/s/AKfycbyixBQA2nbXagX0Qf4mWJ4SJilUce7a8sa7UrASnG3sbH4MvUEMoG-9VMPoECj3Sc1PPg/exec";
     const IS_GAS  = (typeof google !== "undefined" && google.script && google.script.run);
-
-    if (typeof pdfjsLib !== "undefined") {
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-}
 
 const DEFAULT_EXPENSE_HEADS = [
   "অফিস স্টেশনারি, সাপ্লাইজ ও প্রিন্টিং (Office Stationery & Supplies)",
@@ -666,12 +681,13 @@ const DEFAULT_MSSL_VESSELS = [
 
 const LOCAL_CACHE_KEY  = "GRAMSIECO_GB_DIR_V4";
 const PIN_LS_KEY       = "GRAMSIECO_GB_STAFF_PIN_V1";
-const MAX_ATTACH_PAGES = 8;
+const MAX_ATTACH_FILES = 20;
+const MAX_TOTAL_ATTACH_BYTES = 15 * 1024 * 1024;
 
 let directoryData   = null;
 let activeJobList   = ["General / Office Overhead"];
 let isMsslMode      = false;
-let attachmentPages = [];
+let attachmentFiles = [];
 let lastPdfPayload  = null;
 let isSubmitting    = false;
 
@@ -1201,32 +1217,87 @@ function recalcTotal() {
   return Math.round(total * 100) / 100;
 }
 
+function getTotalAttachBytes() {
+  return attachmentFiles.reduce(function(sum, f) { return sum + (f.sizeBytes || 0); }, 0);
+}
+
+function formatFileSize(bytes) {
+  if (!bytes || bytes < 1024) return (bytes || 0) + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function estimateDataUrlBytes(dataUrl) {
+  const idx = String(dataUrl || "").indexOf(",");
+  const b64Len = idx >= 0 ? (dataUrl.length - idx - 1) : String(dataUrl || "").length;
+  return Math.round(b64Len * 0.75);
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise(function(resolve, reject) {
+    const reader = new FileReader();
+    reader.onload = function(e) { resolve(e.target.result); };
+    reader.onerror = function() { reject(new Error("ফাইল পড়া যায়নি: " + file.name)); };
+    reader.readAsDataURL(file);
+  });
+}
+
 async function handleAttachmentSelect(evt) {
   const files = Array.from(evt.target.files || []);
   if (!files.length) return;
 
   const statusEl = document.getElementById("attachStatus");
-  statusEl.textContent = "অ্যাটাচমেন্ট প্রসেস ও কম্প্রেস হচ্ছে...";
+  statusEl.textContent = "ফাইল প্রস্তুত হচ্ছে...";
 
   try {
     for (let i = 0; i < files.length; i++) {
-      if (attachmentPages.length >= MAX_ATTACH_PAGES) {
-        showAlert("warn", "সর্বোচ্চ " + MAX_ATTACH_PAGES + " পেজ পর্যন্ত অ্যাটাচমেন্ট যুক্ত করা যাবে।");
+      if (attachmentFiles.length >= MAX_ATTACH_FILES) {
+        showAlert("warn", "সর্বোচ্চ " + MAX_ATTACH_FILES + "টি ফাইল পর্যন্ত সংযুক্ত করা যাবে।");
         break;
       }
       const file = files[i];
       const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-      if (isPdf) {
-        await processPdfFileToJpegs(file);
-      } else if (file.type.indexOf("image/") === 0) {
-        const compressed = await compressImageFileToJpeg(file);
-        if (compressed && attachmentPages.length < MAX_ATTACH_PAGES) {
-          attachmentPages.push({ name: file.name, dataUrl: compressed });
-        }
+      const isImg = file.type.indexOf("image/") === 0 || /\.(jpe?g|png|webp)$/i.test(file.name);
+
+      if (!isPdf && !isImg) {
+        showAlert("warn", "শুধু PDF অথবা JPG/PNG/WEBP ছবি আপলোড করা যাবে: " + file.name);
+        continue;
       }
+
+      let itemObj = null;
+      if (isPdf) {
+        if (getTotalAttachBytes() + file.size > MAX_TOTAL_ATTACH_BYTES) {
+          showAlert("warn", "মোট অ্যাটাচমেন্ট সাইজ ১৫ MB-এর বেশি হয়ে যাচ্ছে — স্কিপ করা হলো: " + file.name);
+          continue;
+        }
+        const dataUrl = await readFileAsDataUrl(file);
+        itemObj = {
+          name: file.name,
+          mimeType: "application/pdf",
+          dataUrl: dataUrl,
+          sizeBytes: file.size || estimateDataUrlBytes(dataUrl)
+        };
+      } else {
+        const compressed = await compressImageFileToJpeg(file);
+        const estBytes = estimateDataUrlBytes(compressed);
+        if (getTotalAttachBytes() + estBytes > MAX_TOTAL_ATTACH_BYTES) {
+          showAlert("warn", "মোট অ্যাটাচমেন্ট সাইজ ১৫ MB-এর বেশি হয়ে যাচ্ছে — স্কিপ করা হলো: " + file.name);
+          continue;
+        }
+        const jpgName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+        itemObj = {
+          name: jpgName,
+          mimeType: "image/jpeg",
+          dataUrl: compressed,
+          sizeBytes: estBytes
+        };
+      }
+
+      if (itemObj) attachmentFiles.push(itemObj);
     }
-    statusEl.textContent = attachmentPages.length > 0
-      ? ("মোট " + attachmentPages.length + " পেজ মার্জের জন্য প্রস্তুত।")
+
+    statusEl.textContent = attachmentFiles.length > 0
+      ? ("মোট " + attachmentFiles.length + "টি ফাইল (" + formatFileSize(getTotalAttachBytes()) + ") ফোল্ডারে আপলোডের জন্য প্রস্তুত।")
       : "";
   } catch (err) {
     statusEl.textContent = "";
@@ -1243,7 +1314,7 @@ function compressImageFileToJpeg(file) {
     reader.onload = function(e) {
       const img = new Image();
       img.onload = function() {
-        const maxDim = 1280;
+        const maxDim = 1600;
         let w = img.width;
         let h = img.height;
         if (w > maxDim || h > maxDim) {
@@ -1258,7 +1329,7 @@ function compressImageFileToJpeg(file) {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", 0.72));
+        resolve(canvas.toDataURL("image/jpeg", 0.80));
       };
       img.onerror = function() { reject(new Error("ইমেজ লোড করা যায়নি: " + file.name)); };
       img.src = e.target.result;
@@ -1268,61 +1339,33 @@ function compressImageFileToJpeg(file) {
   });
 }
 
-async function processPdfFileToJpegs(file) {
-  if (typeof pdfjsLib === "undefined") {
-    throw new Error("PDF.js লাইব্রেরি লোড হয়নি। অনুগ্রহ করে ইন্টারনেট সংযোগ চেক করে পেজ রিলোড করুন।");
-  }
-  const arrayBuf = await file.arrayBuffer();
-  const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
-  const totalPages = pdfDoc.numPages;
-
-  for (let p = 1; p <= totalPages; p++) {
-    if (attachmentPages.length >= MAX_ATTACH_PAGES) break;
-    const page = await pdfDoc.getPage(p);
-    const baseViewport = page.getViewport({ scale: 1 });
-    const targetWidth = 1150;
-    const scale = Math.min(1.8, Math.max(1.0, targetWidth / baseViewport.width));
-    const viewport = page.getViewport({ scale: scale });
-
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(viewport.width);
-    canvas.height = Math.round(viewport.height);
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-    const jpegUrl = canvas.toDataURL("image/jpeg", 0.72);
-    attachmentPages.push({
-      name: file.name + " (Page " + p + ")",
-      dataUrl: jpegUrl
-    });
-  }
-}
-
 function renderAttachmentPreviews() {
   const grid = document.getElementById("attachPreviewGrid");
   const badge = document.getElementById("attachCountBadge");
-  badge.textContent = attachmentPages.length + " / " + MAX_ATTACH_PAGES + " পেজ";
+  badge.textContent = attachmentFiles.length + " / " + MAX_ATTACH_FILES + " ফাইল";
   grid.innerHTML = "";
 
-  attachmentPages.forEach(function(pg, idx) {
+  attachmentFiles.forEach(function(f, idx) {
     const div = document.createElement("div");
     div.className = "attach-thumb";
+    const isPdf = f.mimeType === "application/pdf";
+    const thumbHtml = isPdf
+      ? '<div class="pdf-tile"><span>PDF</span><small>' + escapeHtml(formatFileSize(f.sizeBytes)) + '</small></div>'
+      : '<img src="' + f.dataUrl + '" alt="Attachment ' + (idx + 1) + '">';
     div.innerHTML =
-      '<button type="button" class="del-btn" title="মুছুন" onclick="removeAttachmentPage(' + idx + ')">&times;</button>' +
-      '<img src="' + pg.dataUrl + '" alt="Attachment ' + (idx + 1) + '">' +
-      '<div class="cap" title="' + escapeAttr(pg.name) + '">Page ' + (idx + 2) + ': ' + escapeHtml(pg.name) + '</div>';
+      '<button type="button" class="del-btn" title="মুছুন" onclick="removeAttachmentFile(' + idx + ')">&times;</button>' +
+      thumbHtml +
+      '<div class="cap" title="' + escapeAttr(f.name) + '">Att ' + (idx + 1) + ': ' + escapeHtml(f.name) + '</div>';
     grid.appendChild(div);
   });
 }
 
-function removeAttachmentPage(idx) {
+function removeAttachmentFile(idx) {
   if (isSubmitting) return;
-  attachmentPages.splice(idx, 1);
+  attachmentFiles.splice(idx, 1);
   renderAttachmentPreviews();
-  document.getElementById("attachStatus").textContent = attachmentPages.length > 0
-    ? ("মোট " + attachmentPages.length + " পেজ মার্জের জন্য প্রস্তুত।")
+  document.getElementById("attachStatus").textContent = attachmentFiles.length > 0
+    ? ("মোট " + attachmentFiles.length + "টি ফাইল (" + formatFileSize(getTotalAttachBytes()) + ") ফোল্ডারে আপলোডের জন্য প্রস্তুত।")
     : "";
 }
 
@@ -1570,7 +1613,7 @@ async function handleFormSubmit(evt) {
     particular: overallParticular,
     items: items,
     totalAmount: totalAmount,
-    attachments: attachmentPages,
+    attachments: attachmentFiles.map(function(f) { return { name: f.name, mimeType: f.mimeType, dataUrl: f.dataUrl }; }),
     signatureSvg: signatureSvg
   };
 
@@ -1627,6 +1670,9 @@ async function handleFormSubmit(evt) {
     }
     if (res.empPdfUrl) {
       html += '<a class="btn-link" href="' + escapeAttr(res.empPdfUrl) + '" target="_blank" rel="noopener">Drive-এ দেখুন</a>';
+    }
+    if (res.empFolderUrl) {
+      html += '<a class="btn-link" href="' + escapeAttr(res.empFolderUrl) + '" target="_blank" rel="noopener">ফোল্ডার খুলুন (সব ফাইল)</a>';
     }
     html += '<button type="button" class="btn-link" onclick="resetForNewVoucher()">নতুন বিল তৈরি করুন</button>';
     html += '</div>';
@@ -1697,7 +1743,7 @@ function resetForNewVoucher() {
   document.getElementById("itemsContainer").innerHTML = "";
   addExpenseRow();
   document.getElementById("overallParticular").value = "";
-  attachmentPages = [];
+  attachmentFiles = [];
   renderAttachmentPreviews();
   document.getElementById("attachStatus").textContent = "";
   recalcTotal();
