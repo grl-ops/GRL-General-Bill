@@ -1,30 +1,28 @@
 
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>GRAMSIECO LIMITED — General Bill (Other Bill)</title>
+  <title>GRAMSIECO LIMITED — ভ্রমণ বিল ভাউচার (Travel Bill Voucher)</title>
   <style>
     :root {
       --primary: #0f172a;
       --accent: #0f766e;
-      --accent-hover: #115e59;
+      --accent-dark: #115e59;
+      --accent-soft: #f0fdfa;
       --bg: #f1f5f9;
       --card: #ffffff;
       --border: #cbd5e1;
       --text: #1e293b;
       --muted: #64748b;
-      --success-bg: #ecfdf5;
-      --success-border: #10b981;
-      --success-text: #065f46;
+      --danger: #dc2626;
       --warn-bg: #fffbeb;
       --warn-border: #f59e0b;
       --warn-text: #92400e;
-      --danger: #dc2626;
-      --ai: #4f46e5;
-      --ai-hover: #4338ca;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
     }
 
     * { box-sizing: border-box; }
@@ -34,849 +32,534 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.45;
     }
+    .wrap { max-width: 1180px; margin: 0 auto; }
 
-    .container { max-width: 840px; margin: 0 auto; }
-
-    .header-card {
-      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
-      color: #ffffff;
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
-    }
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .header-card h1 { margin: 0; font-size: 19px; letter-spacing: 0.3px; }
-    .header-card .sub { margin-top: 4px; font-size: 13px; color: #ccfbf1; }
-    .badge-stage {
-      display: inline-block;
-      margin-top: 8px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      color: #e2e8f0;
-    }
-    .btn-refresh {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-refresh:hover { background: rgba(255, 255, 255, 0.25); }
-    .btn-refresh:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .pin-box {
+    /* Top Bar */
+    .topbar {
       background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-left: 4px solid #0f766e;
-      border-radius: 12px;
-      padding: 13px 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-    }
-    .pin-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
-    .pin-head label { font-size: 13px; font-weight: 700; color: #0f172a; margin: 0; }
-    .pin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .pin-row input {
-      flex: 1;
-      min-width: 170px;
-      padding: 8px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-    }
-    .pin-btn {
-      background: #f0fdfa;
-      color: #0f766e;
-      border: 1px solid #99f6e4;
-      border-radius: 7px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pin-btn.primary {
-      background: #0f766e;
-      color: #ffffff;
-      border-color: #0f766e;
-      padding: 8px 14px;
-    }
-    .pin-status { margin-top: 6px; font-size: 11.5px; font-weight: 600; color: #475569; }
-    .pin-status.ok { color: #166534; }
-    .pin-status.err { color: #991b1b; }
-
-    .card {
-      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-    }
-    .section-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--primary);
-      margin: 0 0 12px 0;
-      padding-bottom: 6px;
-      border-bottom: 1.5px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .field { margin-bottom: 10px; }
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 4px;
-    }
-    .req { color: var(--danger); }
-    .hint { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="date"],
-    input[type="number"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--text);
-      background: #ffffff;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
-    }
-    input[readonly], select:disabled, textarea[readonly] {
-      background: #f8fafc;
-      color: #475569;
-    }
-    .needs-fill {
-      border: 2px solid #f59e0b !important;
-      background: #fffbeb !important;
-    }
-
-    .notice-pill {
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 12px;
-      margin-bottom: 10px;
-    }
-    .info-pill {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      color: #115e59;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 12px;
-      margin-bottom: 10px;
-    }
-
-    .item-row {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .item-row-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #0f172a;
-      gap: 8px;
-    }
-    .sub-box {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 9px;
-      margin-bottom: 8px;
-    }
-    .sub-box label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #0f766e;
-      margin-bottom: 4px;
-    }
-    .row-2col {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 6px;
-    }
-    .row-2col.no-search { grid-template-columns: 1fr; } 
-    @media (max-width: 640px) { .row-2col { grid-template-columns: 1fr; } }
-
-    .row-amt-grid {
-      display: grid;
-      grid-template-columns: 2.3fr 1fr;
-      gap: 8px;
-      align-items: start;
-    }
-    @media (max-width: 640px) { .row-amt-grid { grid-template-columns: 1fr; } }
-
-    .narration-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-      flex-wrap: wrap;
-    }
-    .btn-ai {
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-      color: #ffffff;
-      border: none;
-      border-radius: 7px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
-    }
-    .btn-ai:hover { background: var(--ai-hover); }
-    .btn-ai:disabled { opacity: 0.6; cursor: not-allowed; }
-    .ai-status {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #475569;
-    }
-    .ai-status.ok { color: #166534; }
-    .ai-status.err { color: #b91c1c; }
-    .coa-badge {
-      display: none;
-      margin-top: 6px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: #eef2ff;
-      border: 1px solid #c7d2fe;
-      color: #3730a3;
-      font-size: 11.5px;
-      line-height: 1.4;
-    }
-    .coa-badge.show { display: block; }
-
-    .btn-remove {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .btn-add {
-      background: #f0fdfa;
-      color: var(--accent);
-      border: 1px dashed var(--accent);
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-    }
-    .btn-add:hover { background: #ccfbf1; }
-
-    .total-bar {
-      margin-top: 12px;
-      background: #0f172a;
-      color: #ffffff;
-      border-radius: 10px;
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 15px;
-      font-weight: 700;
-      gap: 8px;
-    }
-    .total-bar .amt { font-size: 19px; color: #2dd4bf; white-space: nowrap; }
-
-    .upload-box {
-      border: 1.5px dashed #94a3b8;
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      background: #f8fafc;
-    }
-    .upload-box input[type="file"] {
-      display: block;
-      margin: 0 auto 8px auto;
-      max-width: 100%;
-      font-size: 13px;
-    }
-    .attach-status { font-size: 12px; color: #0f766e; font-weight: 600; margin-top: 4px; }
-    .attach-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      flex-wrap: wrap;
       gap: 10px;
-      margin-top: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
-    .attach-thumb {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #ffffff;
-      padding: 6px;
-      position: relative;
-      text-align: center;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0f172a, #0f766e);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; letter-spacing: 0.5px;
     }
-    .attach-thumb img {
-      width: 100%;
-      height: 110px;
-      object-fit: cover;
-      border-radius: 4px;
-      border: 1px solid #e2e8f0;
+    .brand h1 { margin: 0; font-size: 16px; color: var(--primary); }
+    .brand .sub { font-size: 11.5px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-ghost {
+      background: #f8fafc; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .attach-thumb .pdf-tile {
-      width: 100%;
-      height: 110px;
-      border-radius: 4px;
-      border: 1px solid #fca5a5;
-      background: #fef2f2;
-      color: #b91c1c;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 13px;
-      gap: 4px;
-    }
-    .attach-thumb .pdf-tile small { font-size: 10px; font-weight: 600; color: #7f1d1d; }
-    .attach-thumb .cap {
-      font-size: 11px;
-      color: #475569;
-      margin-top: 4px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .attach-thumb .del-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: rgba(220, 38, 38, 0.9);
-      color: #ffffff;
-      border: none;
-      border-radius: 50%;
-      width: 22px;
-      height: 22px;
-      font-size: 12px;
-      line-height: 22px;
-      cursor: pointer;
-      padding: 0;
-    }
+    .btn-ghost:hover { background: #e2e8f0; }
 
-    .sig-box {
-      border: 1.5px dashed #94a3b8;
-      border-radius: 10px;
-      background: #ffffff;
-      overflow: hidden;
-      touch-action: none;
+    /* PIN Bar */
+    .pin-box {
+      background: #fff; border: 1.5px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 12px; padding: 12px 15px; margin-bottom: 12px;
     }
-    #sigCanvas { display: block; width: 100%; height: 140px; cursor: crosshair; touch-action: none; }
-    .sig-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      gap: 8px;
+    .pin-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pin-row input {
+      flex: 1; min-width: 170px; padding: 8px 11px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 13.5px;
     }
-    .btn-clear-sig {
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      color: #334155;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      cursor: pointer;
+    .pin-btn {
+      background: var(--accent-soft); color: var(--accent); border: 1px solid #99f6e4;
+      border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
+    .pin-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .pin-status { font-size: 11.5px; margin-top: 5px; font-weight: 600; color: var(--muted); }
+    .pin-status.ok { color: var(--ok-text); }
+    .pin-status.err { color: var(--danger); }
 
-    .btn-submit {
-      width: 100%;
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      padding: 13px 18px;
-      font-size: 15.5px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
-      transition: background 0.15s;
-    }
-    .btn-submit:hover { background: var(--accent-hover); }
-    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
-
-    .overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      z-index: 9999;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .overlay.show { display: flex; }
-    .spinner-box {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 24px 28px;
-      max-width: 380px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-    .spinner {
-      width: 44px;
-      height: 44px;
-      border: 4px solid #e2e8f0;
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-      margin: 0 auto 14px auto;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .spinner-msg { font-size: 14.5px; font-weight: 700; color: var(--primary); }
-    .spinner-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
-
+    /* Alert */
     .alert {
-      display: none;
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      border: 1.5px solid;
-      font-size: 13.5px;
+      display: none; border-radius: 10px; padding: 13px 15px; margin-bottom: 12px;
+      border: 1.5px solid; font-size: 13px;
     }
     .alert.show { display: block; }
-    .alert-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .alert-success { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
     .alert-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
     .alert-error { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
     .alert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn-link {
-      display: inline-block;
-      text-decoration: none;
-      background: #ffffff;
-      color: var(--primary);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
+      display: inline-block; text-decoration: none; background: #fff; color: var(--primary);
+      border: 1px solid var(--border); border-radius: 7px; padding: 6px 11px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .btn-link.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn-link.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Layout Grid */
+    .layout { display: grid; grid-template-columns: 1fr 310px; gap: 14px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 15px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+    .sec-title {
+      font-size: 14px; font-weight: 700; color: var(--primary);
+      margin: 0 0 10px 0; padding-bottom: 6px; border-bottom: 1.5px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 720px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .field label {
+      display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px;
+    }
+    .req { color: var(--danger); }
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 7px; font-size: 13px; font-family: inherit; color: var(--text); background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 2.5px rgba(15, 118, 110, 0.14);
+    }
+    input[readonly] { background: #f8fafc; color: #475569; }
+    .needs-fill { border: 2px solid #f59e0b !important; background: #fffbeb !important; }
+
+    /* Trip Table */
+    .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+    table.trip-tbl { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 12px; }
+    table.trip-tbl th {
+      background: #f8fafc; color: var(--primary); font-weight: 700; padding: 7px 5px;
+      border-bottom: 1.5px solid var(--border); text-align: center; white-space: nowrap;
+    }
+    table.trip-tbl td {
+      padding: 4px; border-bottom: 1px solid #e2e8f0; vertical-align: middle;
+    }
+    table.trip-tbl input, table.trip-tbl select {
+      padding: 5px 6px; font-size: 12px; border-radius: 5px;
+    }
+    table.trip-tbl td.row-num { text-align: center; font-weight: 700; color: var(--muted); width: 32px; }
+    table.trip-tbl td.amt-cell input { text-align: right; font-weight: 600; width: 72px; }
+    table.trip-tbl td.tot-cell { text-align: right; font-weight: 700; color: var(--primary); padding-right: 7px; white-space: nowrap; }
+    table.trip-tbl tfoot td {
+      background: #f1f5f9; font-weight: 800; padding: 7px 6px; text-align: right; border-top: 1.5px solid var(--border);
+    }
+    .btn-del-row {
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+      border-radius: 5px; width: 26px; height: 26px; cursor: pointer; font-weight: 700;
+    }
+    .btn-add-row {
+      margin-top: 9px; background: var(--accent-soft); color: var(--accent);
+      border: 1px dashed var(--accent); border-radius: 8px; padding: 8px 14px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; width: 100%;
+    }
+    .btn-add-row:hover { background: #ccfbf1; }
+
+    /* Sidebar Summary */
+    .summary-card {
+      background: linear-gradient(145deg, #0f172a 0%, #115e59 100%);
+      color: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+    .summary-card .label { font-size: 11.5px; color: #ccfbf1; }
+    .summary-card .big-amt { font-size: 28px; font-weight: 800; margin: 4px 0 10px 0; color: #fff; }
+    .sum-line { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.14); }
+    .sum-line b { color: #5eead4; }
+    .progress-bar { height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0 8px 0; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+    .chk-item { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; padding: 2px 0; }
+    .chk-item.done { color: var(--ok-text); font-weight: 700; }
+
+    /* Attachments */
+    .upload-box {
+      border: 1.5px dashed #94a3b8; border-radius: 9px; padding: 12px; text-align: center; background: #f8fafc;
+    }
+    .attach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px; margin-top: 10px; }
+    .attach-thumb {
+      border: 1px solid var(--border); border-radius: 7px; background: #fff; padding: 5px; position: relative; text-align: center;
+    }
+    .attach-thumb img { width: 100%; height: 85px; object-fit: cover; border-radius: 4px; }
+    .attach-thumb .pdf-tile {
+      width: 100%; height: 85px; border-radius: 4px; border: 1px solid #fca5a5; background: #fef2f2;
+      color: #b91c1c; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700;
+    }
+    .attach-thumb .cap { font-size: 10.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .attach-thumb .del-btn {
+      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%;
+      border: none; background: rgba(220,38,38,0.9); color: #fff; font-size: 12px; cursor: pointer;
+    }
+
+    /* Signature */
+    .sig-box { border: 1.5px dashed #94a3b8; border-radius: 9px; background: #fff; overflow: hidden; touch-action: none; }
+    #sigCanvas { display: block; width: 100%; height: 140px; cursor: crosshair; touch-action: none; }
+    .sig-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+
+    .btn-submit {
+      width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      padding: 13px 16px; font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15,118,110,0.28);
+    }
+    .btn-submit:hover { background: var(--accent-dark); }
+    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+
+    /* Loading Overlay */
+    .overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      z-index: 9999; align-items: center; justify-content: center; padding: 20px;
+    }
+    .overlay.show { display: flex; }
+    .spinner-box {
+      background: #fff; border-radius: 14px; padding: 24px 26px; max-width: 360px; width: 100%; text-align: center;
+    }
+    .spinner {
+      width: 42px; height: 42px; border: 4px solid #e2e8f0; border-top-color: var(--accent);
+      border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hint { font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header-card">
-      <div class="header-top">
+  <div class="wrap">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-badge">GR</div>
         <div>
           <h1>GRAMSIECO LIMITED</h1>
-          <div class="sub">General Bill / Other Expense Voucher (জেনারেল বিল ভাউচার)</div>
-          <span class="badge-stage">Live COA + Gemini 3.5 Flash AI + Two-Stage Approval (v4.0)</span>
+          <div class="sub">ভ্রমণ বিল ভাউচার (Travel, Fooding &amp; Hotel Bill Voucher) — v4.0</div>
         </div>
-        <button type="button" class="btn-refresh" id="btnRefreshDir" onclick="manualRefreshDirectory()">↻ রিফ্রেশ</button>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn-ghost" id="btnRefreshDir" onclick="manualRefreshDirectory()">↻ তালিকা রিফ্রেশ</button>
+        <button type="button" class="btn-ghost" onclick="resetForNewVoucher()">+ নতুন ভাউচার</button>
       </div>
     </div>
 
-    <div class="pin-box" id="pinBox">
-      <div class="pin-head">
-        <label for="staffPinInput">Staff PIN (অ্যাক্সেস পিন) <span class="req">*</span></label>
-        <button type="button" id="logoutPinBtn" class="pin-btn" style="display:none;" onclick="logoutStaffPin()">পিন পরিবর্তন / Clear</button>
-      </div>
+    <!-- Staff PIN -->
+    <div class="pin-box">
       <div class="pin-row">
+        <label for="staffPinInput" style="font-size:12.5px;font-weight:700;">Staff PIN <span class="req">*</span></label>
         <input type="password" id="staffPinInput" autocomplete="off" placeholder="Staff PIN লিখুন (একবার দিলে সেভ থাকবে)">
-        <button type="button" id="togglePinVisBtn" class="pin-btn" onclick="togglePinVisibility()">দেখুন</button>
-        <button type="button" id="unlockPinBtn" class="pin-btn primary" onclick="verifyAndLoadWithPin()">Unlock / লোড করুন</button>
+        <button type="button" class="pin-btn" onclick="togglePinVisibility()" id="togglePinVisBtn">দেখুন</button>
+        <button type="button" class="pin-btn primary" onclick="verifyAndLoadWithPin()" id="unlockPinBtn">Unlock / লোড করুন</button>
+        <button type="button" class="pin-btn" id="logoutPinBtn" style="display:none;" onclick="logoutStaffPin()">পিন পরিবর্তন</button>
       </div>
-      <div id="pinStatusText" class="pin-status">তালিকা লোড ও বিল সাবমিট করার জন্য Staff PIN দিন।</div>
+      <div id="pinStatusText" class="pin-status">তালিকা লোড ও ভ্রমণ বিল সাবমিট করার জন্য Staff PIN দিন।</div>
     </div>
 
     <div id="statusAlert" class="alert"></div>
 
-    <form id="gbForm" onsubmit="handleFormSubmit(event)">
-      <div class="card">
-        <div class="section-title">
-          <span>১. কর্মী, শাখা ও ভাউচারের তথ্য (Employee, Unit &amp; Voucher Info)</span>
-          <span id="dirStatus" style="font-size:11.5px;font-weight:500;color:#64748b;">Staff PIN অপেক্ষমাণ...</span>
+    <form id="travelForm" onsubmit="handleFormSubmit(event)">
+      <div class="layout">
+        <!-- Main Column -->
+        <div>
+          <div class="card">
+            <div class="sec-title">
+              <span>১. কর্মী, শাখা ও ভাউচারের তথ্য</span>
+              <span id="dirStatus" style="font-size:11px;font-weight:500;color:#64748b;">Staff PIN অপেক্ষমাণ...</span>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="companySelect">কোম্পানি <span class="req">*</span></label>
+
+<input type="text" id="companySelect" list="companyDatalist" required placeholder="কোম্পানি খুঁজুন বা লিখুন" onchange="onCompanyChange()" oninput="onCompanyChange()">
+<datalist id="companyDatalist"></datalist>
+              </div>
+              <div class="field">
+                <label for="segmentSelect">শাখা / অফিস / জাহাজ <span class="req">*</span></label>
+
+<input type="text" id="segmentSelect" list="segmentDatalist" required placeholder="শাখা / অফিস / জাহাজ খুঁজুন" onchange="onSegmentChange()" oninput="onSegmentChange()">
+<datalist id="segmentDatalist"></datalist>
+              </div>
+              <div class="field">
+                <label for="employeeSelect">কর্মীর নাম ও আইডি <span class="req">*</span></label>
+
+<input type="text" id="employeeSelect" list="employeeDatalist" required placeholder="নাম বা আইডি দিয়ে খুঁজুন" onchange="onEmployeeChange()" oninput="onEmployeeChange()">
+<datalist id="employeeDatalist"></datalist>
+              </div>
+              <div class="field">
+                <label for="empSlInput">কোড / আইডি (SL)</label>
+                <input type="text" id="empSlInput" readonly placeholder="অটো পূরণ">
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div class="field">
+                <label for="voucherNoInput">ভাউচার নম্বর</label>
+
+                <input type="text" id="voucherNoInput" placeholder="অটো তৈরি হবে (T-1/Dec-26)" oninput="updateVoucherNoPreview()">
+              </div>
+              <div class="field">
+                <label for="voucherDate">তারিখ (Bill Date) <span class="req">*</span></label>
+                <input type="date" id="voucherDate" min="2020-01-01" max="2035-12-31" required onchange="updateVoucherNoPreview()">
+              </div>
+              <div class="field">
+                <label for="vesselTagSelect">জাহাজ / ভেসেল / ট্যাগ</label>
+
+<input type="text" id="vesselTagSelect" list="tagDatalist" placeholder="ট্যাগ খুঁজুন বা লিখুন" onchange="syncHeaderTagHint()" oninput="syncHeaderTagHint()">
+              </div>
+              <div class="field">
+                <label for="advanceInput">অগ্রিম গ্রহণ (Less: Advance ৳)</label>
+                <input type="number" id="advanceInput" min="0" step="0.01" value="0" oninput="recalcTotals()">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-title">
+              <span>২. ভ্রমণের বিবরণ (প্রতিটি যাত্রার খরচ আলাদাভাবে লিখুন)</span>
+              <span class="hint" id="rowCountHint">0 সারি</span>
+            </div>
+
+            <datalist id="tagDatalist"></datalist>
+            <datalist id="transportDatalist">
+              <option value="বাস"></option>
+              <option value="রিকশা"></option>
+              <option value="সিএনজি"></option>
+              <option value="নৌকা"></option>
+              <option value="ভ্যান"></option>
+              <option value="অটো"></option>
+              <option value="মোটরসাইকেল"></option>
+              <option value="লঞ্চ"></option>
+              <option value="ট্রেন"></option>
+              <option value="বিমান"></option>
+              <option value="ভাড়া গাড়ি"></option>
+            </datalist>
+
+            <div class="table-scroll">
+              <table class="trip-tbl">
+                <thead>
+                  <tr>
+                    <th>ক্রমিক</th>
+                    <th style="min-width:118px;">তারিখ</th>
+                    <th style="min-width:100px;">যাত্রা শুরু</th>
+                    <th style="min-width:100px;">গন্তব্য</th>
+                    <th style="min-width:85px;">যাতায়াত</th>
+                    <th style="min-width:125px;">ট্যাগ / জাহাজ</th>
+                    <th style="min-width:140px;">উদ্দেশ্য / বিবরণ</th>
+                    <th>ভাড়া (৳)</th>
+                    <th>খাবার (৳)</th>
+                    <th>হোটেল (৳)</th>
+                    <th>মোট (৳)</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="tripBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="7">সর্বমোট দাবিকৃত ব্যয় (Gross Total):</td>
+                    <td id="sumTravelCell">0.00</td>
+                    <td id="sumFoodCell">0.00</td>
+                    <td id="sumHotelCell">0.00</td>
+                    <td id="sumGrossCell">0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <button type="button" class="btn-add-row" id="btnAddRow" onclick="addTripRow()">+ সারি যোগ করুন (Add Trip Row)</button>
+
+            <div class="field" style="margin-top:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;">
+              <label>কথায় (In Words — Net Payable):</label>
+              <div id="inWordsDisplay" style="font-weight:700;color:#0f172a;">Zero Taka Only</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-title">
+              <span>৩. বিলের মেমো / রসিদ সংযুক্তি (Supporting Bills / Memos)</span>
+              <span id="attachCountBadge" style="font-size:12px;color:#0f766e;">0 / 20 ফাইল</span>
+            </div>
+            <div class="upload-box">
+              <input type="file" id="attachFileInput" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onchange="handleAttachmentSelect(event)">
+              <div class="hint">JPG, PNG ছবি অথবা PDF আপলোড করুন (সর্বোচ্চ ২০টি ফাইল / মোট ১৫ MB)। ফাইলগুলো মূল ভাউচার ফোল্ডারে আলাদাভাবে সেভ থাকবে।</div>
+              <div id="attachStatus" class="hint" style="color:#0f766e;font-weight:700;margin-top:4px;"></div>
+            </div>
+            <div class="attach-grid" id="attachPreviewGrid"></div>
+          </div>
         </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="companySelect">কোম্পানি (Company) <span class="req">*</span></label>
-            <select id="companySelect" required onchange="onCompanyChange()">
-              <option value="">-- কোম্পানি সিলেক্ট করুন --</option>
-            </select>
+        <!-- Sticky Right Summary Sidebar -->
+        <div>
+          <div class="summary-card">
+            <div class="label">নিট পরিশোধযোগ্য (Net Payable)</div>
+            <div class="big-amt" id="sideNetAmt">৳ 0.00</div>
+            <div class="sum-line"><span>ভাউচার নং</span><b id="sideVNo">T-1</b></div>
+            <div class="sum-line"><span>মোট বিল (Gross)</span><b id="sideGrossAmt">৳ 0.00</b></div>
+            <div class="sum-line"><span>অগ্রিম (Advance)</span><b id="sideAdvAmt">− ৳ 0.00</b></div>
+            <div class="sum-line"><span>ভাড়া (Travel)</span><span id="sideTravel">0.00</span></div>
+            <div class="sum-line"><span>খাবার (Fooding)</span><span id="sideFood">0.00</span></div>
+            <div class="sum-line"><span>হোটেল (Hotel)</span><span id="sideHotel">0.00</span></div>
           </div>
 
-          <div class="field">
-            <label for="voucherDate">তারিখ (Bill Date — DD/MM/YYYY) <span class="req">*</span></label>
-            <input type="date" id="voucherDate" min="2020-01-01" max="2035-12-31" required>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="segmentSelect">শাখা / অফিস / জাহাজ (Business Unit) <span class="req">*</span></label>
-            <select id="segmentSelect" required onchange="onSegmentChange()">
-              <option value="">-- আগে কোম্পানি সিলেক্ট করুন --</option>
-            </select>
+          <div class="card">
+            <div class="sec-title" style="font-size:13px;">
+              <span>প্রস্তুতির অগ্রগতি</span>
+              <span id="progressPct" style="color:#0f766e;">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="chk-item" id="chkEmp"><span>কর্মী ও শাখা নির্বাচন</span><span>বাকি</span></div>
+            <div class="chk-item" id="chkAmt"><span>ব্যয়ের বিবরণ ও টাকা</span><span>বাকি</span></div>
+            <div class="chk-item" id="chkSig"><span>ডিজিটাল স্বাক্ষর</span><span>বাকি</span></div>
           </div>
 
-          <div class="field">
-            <label for="voucherTypeSelect">ভাউচারের ধরন (Voucher Type) <span class="req">*</span></label>
-            <select id="voucherTypeSelect" required onchange="onVoucherTypeChange()">
-              <option value="Debit Voucher" selected>Debit Voucher (ডেবিট ভাউচার)</option>
-              <option value="Credit Voucher">Credit Voucher (ক্রেডিট ভাউচার)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field" style="margin-bottom: 0;">
-            <label for="employeeSelect">কর্মীর নাম ও আইডি (Employee) <span class="req">*</span></label>
-            <select id="employeeSelect" required onchange="onEmployeeChange()">
-              <option value="">-- আগে শাখা/ইউনিট সিলেক্ট করুন --</option>
-            </select>
+          <div class="card">
+            <div class="sec-title" style="font-size:13px;">
+              <span>দাবিকারীর ডিজিটাল স্বাক্ষর <span class="req">*</span></span>
+            </div>
+            <div class="sig-box" id="sigBoxWrap">
+              <canvas id="sigCanvas"></canvas>
+            </div>
+            <div class="sig-actions">
+              <span>আঙুল বা মাউস দিয়ে স্বাক্ষর করুন</span>
+              <button type="button" class="btn-ghost" id="btnClearSig" onclick="clearSignature()" style="padding:3px 8px;font-size:11px;">মুছুন</button>
+            </div>
           </div>
 
-          <div class="field" style="margin-bottom: 0;">
-            <label for="empSlInput">কোড / আইডি (SL Code)</label>
-            <input type="text" id="empSlInput" readonly placeholder="অটো পূরণ হবে">
-          </div>
+          <button type="submit" class="btn-submit" id="btnSubmit">ভাউচার সাবমিট ও PDF তৈরি করুন</button>
         </div>
       </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>২. জেনারেল বিলের খাত, লেজার ও বিবরণ (COA &amp; Expense Breakdown)</span>
-        </div>
-
-        <div class="notice-pill">
-          <b>সতর্কতা:</b> যাতায়াত (Travel), খাবার (Fooding) এবং হোটেল বিল (Hotel) এখানে সাবমিট করবেন না—সেগুলোর জন্য আলাদা Travel &amp; Expense ভাউচার ব্যবহার করুন।
-        </div>
-        <div class="info-pill" id="jobModeHint">
-          Manager Chart of Accounts থেকে লাইভ Sub-Group ও Ledger/Sub-Ledger লোড হবে। বিবরণ লিখে <b>✨ Process (AI)</b> চাপলে Gemini AI অটোমেটিক <b>Being the amount paid...</b> ফরম্যাটে সাজিয়ে Group, Sub-Group ও Ledger সেট করে দেবে।
-        </div>
-
-        <datalist id="coaLedgerDatalist"></datalist>
-        <div id="itemsContainer"></div>
-
-        <button type="button" class="btn-add" id="btnAddRow" onclick="addExpenseRow()">+ আরও খাত / জব যোগ করুন (Add Row / Job)</button>
-
-        <div class="field" style="margin-top: 12px;">
-          <label for="overallParticular">অতিরিক্ত সারসংক্ষেপ / মন্তব্য (Optional Summary)</label>
-          <input type="text" id="overallParticular" placeholder="খালি রাখলে উপরের খাতগুলো থেকে অটো বিবরণ তৈরি হবে">
-        </div>
-
-        <div class="total-bar">
-          <span>সর্বমোট জেনারেল বিল (Total Bill):</span>
-          <span class="amt" id="totalAmountDisplay">BDT 0.00</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>৩. বিলের মেমো / রসিদ সংযুক্তি (Supporting Bills / Memos)</span>
-          <span id="attachCountBadge" style="font-size:12px;color:#0f766e;">0 / 20 ফাইল</span>
-        </div>
-        <div class="upload-box">
-          <input type="file" id="attachFileInput" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onchange="handleAttachmentSelect(event)">
-          <div class="hint">JPG, PNG ছবি অথবা PDF ফাইল আপলোড করুন (সর্বোচ্চ ২০টি ফাইল / মোট ১৫ MB; PDF অরিজিনাল ফরম্যাটে এবং ছবি হালকা কম্প্রেস হয়ে সরাসরি ভাউচার ফোল্ডারে জমা হবে)।</div>
-          <div class="attach-status" id="attachStatus"></div>
-        </div>
-        <div class="attach-grid" id="attachPreviewGrid"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>৪. দাবিকারীর ডিজিটাল স্বাক্ষর (Applicant Signature) <span class="req">*</span></span>
-        </div>
-        <div class="sig-box" id="sigBoxWrap">
-          <canvas id="sigCanvas"></canvas>
-        </div>
-        <div class="sig-actions">
-          <span>আঙুল বা মাউস দিয়ে বক্সের ভেতর স্বাক্ষর করুন</span>
-          <button type="button" class="btn-clear-sig" id="btnClearSig" onclick="clearSignature()">স্বাক্ষর মুছুন (Clear)</button>
-        </div>
-      </div>
-
-      <button type="submit" class="btn-submit" id="btnSubmit">জেনারেল বিল সাবমিট ও ভাউচার PDF ডাউনলোড করুন</button>
     </form>
   </div>
 
   <div class="overlay" id="loadingOverlay">
     <div class="spinner-box">
       <div class="spinner"></div>
-      <div class="spinner-msg" id="spinnerMsg">ভাউচার PDF তৈরি ও ফাইলগুলো ফোল্ডারে আপলোড হচ্ছে...</div>
-      <div class="spinner-sub">Generating voucher PDF and uploading attachments to Drive folder, please wait...</div>
+      <div style="font-size:14.5px;font-weight:700;color:#0f172a;">Main ও Ledger PDF তৈরি এবং Drive-এ সংরক্ষণ হচ্ছে...</div>
+      <div class="hint" style="margin-top:5px;">অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন...</div>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyixBQA2nbXagX0Qf4mWJ4SJilUce7a8sa7UrASnG3sbH4MvUEMoG-9VMPoECj3Sc1PPg/exec";
+    // Deploy your Travel Bill Apps Script Web App and paste its /exec URL below:
+
+
+    const API_URL = "https://script.google.com/macros/s/AKfycbxLQPbPu9mH9Okcapp04C8lE_UcNfCY7R7P9wOHbOzUxiw6YcN94y145zlFYX_6k7nQxg/exec";
     const IS_GAS  = (typeof google !== "undefined" && google.script && google.script.run);
 
-    const DEFAULT_EXPENSE_HEADS = [
-      "অফিস স্টেশনারি, সাপ্লাইজ ও প্রিন্টিং (Office Stationery &amp; Supplies)",
-      "শিপ / জব নং (Ship / Job Direct Expenses)",
-      "ইউটিলিটি / মোবাইল / ইন্টারনেট বিল (Utilities &amp; Connectivity)",
-      "কুরিয়ার, ডাক ও ডেলিভারি চার্জ (Courier, Postage &amp; Dispatch)",
-      "ফটোকপি, স্ক্যানিং ও বাইন্ডিং (Photocopy, Scan &amp; Binding)",
-      "মেরামত ও রক্ষণাবেক্ষণ (Repair &amp; Maintenance)",
-      "লাইটার / শিপ খরচ (Lighterage &amp; Vessel Operations)",
-      "পোর্ট / কাস্টমস / সিঅ্যান্ডএফ ডকুমেন্টেশন (Port / Customs / C&amp;F Documentation)",
-      "লেবার / লোডিং-আনলোডিং ও হ্যান্ডলিং (Labor / Loading-Unloading / Handling)",
-      "বিবিধ (Miscellaneous Operations)",
-      "অন্যান্য (Other General Expense)"
-    ];
-
-    const DEFAULT_MSSL_VESSELS = [
-      "General / Office Overhead",
-      "D.B. Gramsieco - 03",
-      "D.B. Gramsieco - 04",
-      "D.B. Gramsieco - 05",
-      "D.B. Gramsieco - 06",
-      "M.V. Nargis Samdani-1",
-      "M.V. Khan Bahadur Zeaosh Shams",
-      "Barge MSSL-1"
-    ];
-
-    const LOCAL_CACHE_KEY  = "GRAMSIECO_GB_DIR_V5";
-    const PIN_LS_KEY       = "GRAMSIECO_GB_STAFF_PIN_V1";
+    const LOCAL_CACHE_KEY = "GRAMSIECO_TV_DIR_V1";
+    const PIN_LS_KEY      = "GRAMSIECO_TV_STAFF_PIN_V1";
     const MAX_ATTACH_FILES = 20;
     const MAX_TOTAL_ATTACH_BYTES = 15 * 1024 * 1024;
 
-    let directoryData   = null;
-    let activeJobList   = ["General / Office Overhead"];
-    let coaSubGroups    = DEFAULT_EXPENSE_HEADS.slice();
-    let coaLedgers      = [];
-    let coaSubGroupMap  = {};
-    let coaLedgerMap    = {};
-    let isMsslMode      = false;
+    const DEFAULT_TAGS = [
+      "0. N/A", "D.B. Gramsieco - 03", "D.B. Gramsieco - 04", "D.B. Gramsieco - 05",
+      "D.B. Gramsieco - 06", "M.V. Nargis Samdani-1", "M.V. Khan Bahadur Zeaosh Shams",
+      "Barge MSSL-1", "KAFCO", "GPFPLC"
+    ];
+
+    let directoryData = null;
+
+    let currentEmpLookup = {};
+    let activeTags = DEFAULT_TAGS.slice();
     let attachmentFiles = [];
-    let lastPdfPayload  = null;
-    let isSubmitting    = false;
+    let lastMainPdf = null;
+    let lastLedgerPdf = null;
+    let isSubmitting = false;
 
-    let sigCanvas, sigCtx;
-    let isDrawing     = false;
-    let strokes       = [];
-    let currentStroke = [];
-    let lastCanvasW   = 0;
-
-    function isApiConfigured() {
-      return IS_GAS || (API_URL && API_URL.indexOf("REPLACE_WITH_GENERAL_BILL_WEB_APP_DEPLOYMENT_ID") === -1 && /^https:\/\/script\.google\.com\/macros\/s\//.test(API_URL));
-    }
+    let sigCanvas, sigCtx, isDrawing = false, strokes = [], currentStroke = [], lastCanvasW = 0;
 
     function getActiveStaffPin() {
-      const inp = document.getElementById("staffPinInput");
-      return (inp && inp.value ? inp.value : "").trim();
+      const el = document.getElementById("staffPinInput");
+      return (el && el.value ? el.value : "").trim();
     }
 
-    function getSavedStaffPin() {
-      try { return localStorage.getItem(PIN_LS_KEY) || ""; } catch (e) { return ""; }
-    }
+    function getSavedStaffPin() { try { return localStorage.getItem(PIN_LS_KEY) || ""; } catch (e) { return ""; } }
 
     function saveStaffPin(pin) {
       try { localStorage.setItem(PIN_LS_KEY, pin); } catch (e) {}
-      const stat = document.getElementById("pinStatusText");
-      if (stat) {
-        stat.textContent = "✓ Staff PIN যাচাইকৃত ও এই ব্রাউজারে সেভ হয়েছে।";
-        stat.className = "pin-status ok";
-      }
-      const btn = document.getElementById("logoutPinBtn");
-      if (btn) btn.style.display = "inline-block";
+      document.getElementById("pinStatusText").textContent = "✓ Staff PIN যাচাইকৃত ও ব্রাউজারে সেভ হয়েছে।";
+      document.getElementById("pinStatusText").className = "pin-status ok";
+      document.getElementById("logoutPinBtn").style.display = "inline-block";
     }
-
     function clearSavedStaffPin(msg, isErr) {
-      try {
-        localStorage.removeItem(PIN_LS_KEY);
-        localStorage.removeItem(LOCAL_CACHE_KEY);
-      } catch (e) {}
+      try { localStorage.removeItem(PIN_LS_KEY); localStorage.removeItem(LOCAL_CACHE_KEY); } catch (e) {}
       directoryData = null;
-      activeJobList = ["General / Office Overhead"];
-      isMsslMode = false;
-      const inp = document.getElementById("staffPinInput");
-      if (inp) inp.value = "";
-      const btn = document.getElementById("logoutPinBtn");
-      if (btn) btn.style.display = "none";
-      const stat = document.getElementById("pinStatusText");
-      if (stat) {
-        stat.textContent = msg || "তালিকা লোড ও বিল সাবমিট করার জন্য Staff PIN দিন।";
-        stat.className = "pin-status" + (isErr ? " err" : "");
-      }
+      document.getElementById("staffPinInput").value = "";
+      document.getElementById("logoutPinBtn").style.display = "none";
+      const st = document.getElementById("pinStatusText");
+      st.textContent = msg || "তালিকা লোড ও সাবমিট করার জন্য Staff PIN দিন।";
+      st.className = "pin-status" + (isErr ? " err" : "");
     }
-
     function logoutStaffPin() {
       if (isSubmitting) return;
-      clearSavedStaffPin("নতুন Staff PIN লিখে Unlock / লোড করুন।", false);
+      clearSavedStaffPin("নতুন Staff PIN লিখে Unlock করুন।", false);
       document.getElementById("dirStatus").textContent = "Staff PIN অপেক্ষমাণ...";
-      document.getElementById("companySelect").innerHTML = '<option value="">-- কোম্পানি সিলেক্ট করুন --</option>';
-      document.getElementById("segmentSelect").innerHTML = '<option value="">-- আগে কোম্পানি সিলেক্ট করুন --</option>';
-      document.getElementById("employeeSelect").innerHTML = '<option value="">-- আগে শাখা/ইউনিট সিলেক্ট করুন --</option>';
-      document.getElementById("empSlInput").value = "";
-      refreshAllRowJobDropdowns();
-      const inp = document.getElementById("staffPinInput");
-      if (inp) { inp.classList.add("needs-fill"); inp.focus(); }
     }
-
     function togglePinVisibility() {
       const inp = document.getElementById("staffPinInput");
       const btn = document.getElementById("togglePinVisBtn");
-      if (!inp || !btn) return;
-      if (inp.type === "password") {
-        inp.type = "text";
-        btn.textContent = "লুকান";
-      } else {
-        inp.type = "password";
-        btn.textContent = "দেখুন";
-      }
+      if (inp.type === "password") { inp.type = "text"; btn.textContent = "লুকান"; }
+      else { inp.type = "password"; btn.textContent = "দেখুন"; }
     }
-
     function verifyAndLoadWithPin() {
-      if (isSubmitting) return;
-      const inp = document.getElementById("staffPinInput");
-      const pin = getActiveStaffPin();
-      if (!pin) {
-        if (inp) { inp.classList.add("needs-fill"); inp.focus(); }
-        const stat = document.getElementById("pinStatusText");
-        if (stat) {
-          stat.textContent = "অনুগ্রহ করে Staff PIN লিখুন।";
-          stat.className = "pin-status err";
-        }
+      if (!getActiveStaffPin()) {
+        document.getElementById("staffPinInput").focus();
+        document.getElementById("pinStatusText").textContent = "অনুগ্রহ করে Staff PIN লিখুন।";
+        document.getElementById("pinStatusText").className = "pin-status err";
         return;
       }
-      if (inp) inp.classList.remove("needs-fill");
       hideAlert();
       fetchDirectoryFromServer(false, true, false);
     }
 
-    async function parseJsonResponse(res) {
-      const rawText = await res.text();
-      if (!res.ok) throw new Error("সার্ভার রেসপন্স ত্রুটি (" + res.status + ")।");
-      try {
-        return JSON.parse(rawText);
-      } catch (parseErr) {
-        throw new Error("সার্ভার থেকে সঠিক JSON পাওয়া যায়নি। General Bill Apps Script ডেপ্লয়মেন্ট ও API_URL চেক করুন।");
-      }
-    }
 
     function bootstrapApp() {
-      initDateDefault();
-      initSignaturePad();
-      addExpenseRow();
-
       const pinInp = document.getElementById("staffPinInput");
       if (pinInp) {
-        pinInp.addEventListener("input", function() { pinInp.classList.remove("needs-fill"); });
         pinInp.addEventListener("keydown", function(e) {
           if (e.key === "Enter") { e.preventDefault(); verifyAndLoadWithPin(); }
         });
       }
-
-      if (!isApiConfigured()) {
-        showAlert("warn", "API_URL এখনো কনফিগার করা হয়নি।");
-        document.getElementById("dirStatus").textContent = "API_URL কনফিগার করুন";
-        return;
-      }
+      initDateDefault();
+      initSignaturePad();
+      populateTagDropdowns();
+      for (let i = 0; i < 3; i++) addTripRow();
+      recalcTotals();
 
       const savedPin = getSavedStaffPin();
       if (savedPin) {
-        if (pinInp) pinInp.value = savedPin;
-        const stat = document.getElementById("pinStatusText");
-        if (stat) {
-          stat.textContent = "✓ সেভ করা Staff PIN ব্যবহার করা হচ্ছে।";
-          stat.className = "pin-status ok";
-        }
-        const btn = document.getElementById("logoutPinBtn");
-        if (btn) btn.style.display = "inline-block";
+        document.getElementById("staffPinInput").value = savedPin;
+
+        document.getElementById("pinStatusText").textContent = "✓ সেভ করা Staff PIN ব্যবহার করা হচ্ছে।";
+        document.getElementById("pinStatusText").className = "pin-status ok";
+        document.getElementById("logoutPinBtn").style.display = "inline-block";
         bootstrapDirectory();
-      } else {
-        document.getElementById("dirStatus").textContent = "উপরে Staff PIN দিন";
       }
     }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", bootstrapApp);
-    } else {
-      bootstrapApp();
-    }
-
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootstrapApp);
+    else bootstrapApp();
     window.addEventListener("resize", function() { resizeSigCanvas(false); });
 
     function initDateDefault() {
       const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const dd = String(now.getDate()).padStart(2, "0");
-      document.getElementById("voucherDate").value = yyyy + "-" + mm + "-" + dd;
+      document.getElementById("voucherDate").value =
+        now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
     }
 
-    function getVoucherType() {
-      const sel = document.getElementById("voucherTypeSelect");
-      return (sel && sel.value) ? sel.value : "Debit Voucher";
-    }
-
-    function onVoucherTypeChange() {
-      const isCredit = getVoucherType().toLowerCase().indexOf("credit") !== -1;
-      document.querySelectorAll("#itemsContainer .item-ledger-label").forEach(function(lbl) {
-        lbl.innerHTML = isCredit
-          ? 'Credit Ledger / Sub-Ledger (ঐচ্ছিক — খালি রাখলে বিবরণ থেকে অটো নেবে)'
-          : 'Debit Ledger / Sub-Ledger (ঐচ্ছিক — খালি রাখলে বিবরণ থেকে অটো নেবে)';
-      });
+    function updateVoucherNoPreview() {
+      const vInp = document.getElementById("voucherNoInput");
+      if (!vInp.value.trim() && directoryData && directoryData.nextVoucherNo) {
+        vInp.placeholder = "অটো: " + directoryData.nextVoucherNo;
+      }
+      document.getElementById("sideVNo").textContent = vInp.value.trim() || (directoryData && directoryData.nextVoucherNo) || "T-1";
     }
 
     function bootstrapDirectory() {
@@ -886,7 +569,7 @@
           const parsed = JSON.parse(cached);
           if (parsed && Array.isArray(parsed.segments) && parsed.segments.length > 0) {
             directoryData = parsed;
-            applyDirectoryAndCoa();
+            applyDirectoryData();
             fetchDirectoryFromServer(false, false, true);
             return;
           }
@@ -896,48 +579,38 @@
     }
 
     async function fetchDirectoryFromServer(forceRefresh, explicitUnlock, silent) {
-      if (!isApiConfigured()) { showAlert("warn", "API_URL এখনো কনফিগার করা হয়নি।"); return; }
       const pin = getActiveStaffPin() || getSavedStaffPin();
-      if (!pin) {
-        const inp = document.getElementById("staffPinInput");
-        if (inp) { inp.classList.add("needs-fill"); inp.focus(); }
-        document.getElementById("dirStatus").textContent = "Staff PIN প্রয়োজন";
-        return;
-      }
-
+      if (!pin) return;
       const rBtn = document.getElementById("btnRefreshDir");
       if (rBtn && !silent) rBtn.disabled = true;
-      if (!silent) {
-        document.getElementById("dirStatus").textContent = forceRefresh ? "সার্ভার ও COA আপডেট হচ্ছে..." : "ডিরেক্টরি ও Chart of Accounts লোড হচ্ছে...";
-      }
+      if (!silent) document.getElementById("dirStatus").textContent = "ডিরেক্টরি লোড হচ্ছে...";
 
       const onSuccess = function(data) {
         if (rBtn) rBtn.disabled = false;
+
         if (data && data.authError) {
-          clearSavedStaffPin(data.error || "ভুল Staff PIN।", true);
-          const inp = document.getElementById("staffPinInput");
-          if (inp) { inp.classList.add("needs-fill"); inp.focus(); }
-          document.getElementById("dirStatus").textContent = "ভুল Staff PIN!";
-          showAlert("error", "ভুল Staff PIN! সঠিক পিন লিখে আবার চেষ্টা করুন।");
+          const errMsg = data.message || data.error || "ভুল Staff PIN।";
+          clearSavedStaffPin(errMsg, true);
+          showAlert("error", errMsg);
           return;
         }
         if (data && Array.isArray(data.segments)) {
           saveStaffPin(pin);
           directoryData = data;
           try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
-          applyDirectoryAndCoa();
+          applyDirectoryData();
           if (explicitUnlock && !silent) hideAlert();
         } else if (!silent) {
-          document.getElementById("dirStatus").textContent = "ডিরেক্টরি লোড ব্যর্থ!";
-          showAlert("error", (data && data.error) ? data.error : "সার্ভার থেকে সঠিক ডিরেক্টরি পাওয়া যায়নি।");
+          document.getElementById("dirStatus").textContent = "লোড ব্যর্থ!";
+
+          showAlert("error", (data && (data.message || data.error)) ? (data.message || data.error) : "সার্ভার থেকে ডিরেক্টরি পাওয়া যায়নি।");
         }
       };
-
       const onFail = function(err) {
         if (rBtn) rBtn.disabled = false;
         if (!silent) {
-          document.getElementById("dirStatus").textContent = "ডিরেক্টরি লোড ব্যর্থ!";
-          showAlert("error", "ডিরেক্টরি লোড করতে সমস্যা হয়েছে: " + (err && err.message ? err.message : err));
+          document.getElementById("dirStatus").textContent = "লোড ব্যর্থ!";
+          showAlert("error", "নেটওয়ার্ক ত্রুটি: " + (err && err.message ? err.message : err));
         }
       };
 
@@ -945,975 +618,540 @@
         google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onFail).getInitialDataWithPin(Boolean(forceRefresh), pin);
         return;
       }
-
       try {
         const url = API_URL + "?action=init&pin=" + encodeURIComponent(pin) + (forceRefresh ? "&refresh=1" : "");
         const res = await fetch(url, { method: "GET", credentials: "omit", redirect: "follow" });
-        const data = await parseJsonResponse(res);
-        onSuccess(data);
-      } catch (err) {
-        onFail(err);
+        const text = await res.text();
+
+        if (!res.ok) throw new Error("সার্ভার থেকে সঠিক JSON পাওয়া যায়নি। Apps Script Web App ডেপ্লয়মেন্ট ও API_URL চেক করুন।");
+        let parsedJson;
+        try { parsedJson = JSON.parse(text); } catch (e) { throw new Error("সার্ভার থেকে সঠিক JSON পাওয়া যায়নি। Apps Script Web App ডেপ্লয়মেন্ট ও API_URL চেক করুন।"); }
+        onSuccess(parsedJson);
+      } catch (err) { onFail(err); }
+    }
+
+    function manualRefreshDirectory() { if (!isSubmitting) fetchDirectoryFromServer(true, false, false); }
+
+    function applyDirectoryData() {
+      if (!directoryData) return;
+      const tags = [];
+      const seen = {};
+      function addT(t) { const s = String(t || "").trim(); if (s && !seen[s.toLowerCase()]) { seen[s.toLowerCase()] = true; tags.push(s); } }
+      addT("0. N/A");
+      (directoryData.msslVessels || []).forEach(addT);
+      (directoryData.gramsiecoJobs || []).forEach(addT);
+      if (tags.length > 1) activeTags = tags;
+      populateTagDropdowns();
+
+
+      const cDl = document.getElementById("companyDatalist");
+      if (cDl) {
+        cDl.innerHTML = (directoryData.companies || []).map(function(c) { return '<option value="' + escAttr(c) + '"></option>'; }).join("");
       }
-    }
-
-    function manualRefreshDirectory() {
-      if (isSubmitting) return;
-      fetchDirectoryFromServer(true, false, false);
-    }
-
-    function applyDirectoryAndCoa() {
-      if (!directoryData) return;
-      coaSubGroups = (Array.isArray(directoryData.coaSubGroups) && directoryData.coaSubGroups.length > 0)
-        ? directoryData.coaSubGroups
-        : ((Array.isArray(directoryData.expenseHeads) && directoryData.expenseHeads.length > 0) ? directoryData.expenseHeads : DEFAULT_EXPENSE_HEADS);
-
-      coaLedgers = Array.isArray(directoryData.coaLedgers) ? directoryData.coaLedgers : [];
-      coaSubGroupMap = directoryData.coaSubGroupMap || {};
-      coaLedgerMap = directoryData.coaLedgerMap || {};
-
-      populateLedgerDatalist();
-      populateCompanies();
-    }
-
-    function populateLedgerDatalist() {
-      const dl = document.getElementById("coaLedgerDatalist");
-      if (!dl) return;
-      dl.innerHTML = coaLedgers.map(function(l) {
-        return '<option value="' + escapeAttr(l) + '"></option>';
-      }).join("");
-    }
-
-    function populateCompanies() {
-      if (!directoryData) return;
-      const compSel = document.getElementById("companySelect");
-      const prevVal = compSel.value;
-      compSel.innerHTML = '<option value="">-- কোম্পানি সিলেক্ট করুন --</option>';
-
-      const companies = directoryData.companies || Object.keys(directoryData.companyUnitMap || {});
-      companies.forEach(function(c) {
-        const opt = document.createElement("option");
-        opt.value = c;
-        opt.textContent = c;
-        compSel.appendChild(opt);
-      });
-
-      if (prevVal && companies.indexOf(prevVal) !== -1) {
-        compSel.value = prevVal;
-      } else if (companies.indexOf("GRAMSIECO LIMITED") !== -1) {
-        compSel.value = "GRAMSIECO LIMITED";
+      const compInp = document.getElementById("companySelect");
+      if (!compInp.value.trim() && (directoryData.companies || []).indexOf("GRAMSIECO LIMITED") !== -1) {
+        compInp.value = "GRAMSIECO LIMITED";
       }
 
-      document.getElementById("dirStatus").textContent = "COA লাইভ (" + coaSubGroups.length + " Sub-Group, " + coaLedgers.length + " Ledger)";
-      refreshAllRowExpenseHeadDropdowns();
+      document.getElementById("dirStatus").textContent = "লাইভ (" + (directoryData.segments || []).length + " শাখা, " + activeTags.length + " ট্যাগ)";
+      updateVoucherNoPreview();
       onCompanyChange();
     }
 
+
+    function populateTagDropdowns() {
+      const dl = document.getElementById("tagDatalist");
+      if (dl) {
+        dl.innerHTML = activeTags.map(function(t) { return '<option value="' + escAttr(t) + '"></option>'; }).join("");
+      }
+    }
+
     function onCompanyChange() {
-      const company = document.getElementById("companySelect").value;
-      const segSel = document.getElementById("segmentSelect");
-      const empSel = document.getElementById("employeeSelect");
-      const prevSeg = segSel.value;
-      segSel.innerHTML = '<option value="">-- শাখা / ইউনিট সিলেক্ট করুন --</option>';
-      empSel.innerHTML = '<option value="">-- আগে শাখা/ইউনিট সিলেক্ট করুন --</option>';
+
+
+      const comp = (document.getElementById("companySelect").value || "").trim();
+      const segDl = document.getElementById("segmentDatalist");
+      const empDl = document.getElementById("employeeDatalist");
+      if (segDl) segDl.innerHTML = "";
+      if (empDl) empDl.innerHTML = "";
+      currentEmpLookup = {};
       document.getElementById("empSlInput").value = "";
 
-      if (directoryData && company) {
-        const matchedSegments = (directoryData.segments || []).filter(function(s) {
-          return String(s.company || "").toLowerCase() === company.toLowerCase();
-        });
-        matchedSegments.forEach(function(seg) {
-          const opt = document.createElement("option");
-          opt.value = seg.unitName;
-          opt.textContent = seg.unitName;
-          segSel.appendChild(opt);
-        });
-        if (prevSeg && matchedSegments.some(function(s) { return s.unitName === prevSeg; })) {
-          segSel.value = prevSeg;
-          onSegmentChange();
-        }
+      if (directoryData && segDl) {
+        const standardOffices = ["Dhaka Office", "Chittagong Office", "Khulna Office"];
+        const segOptions = standardOffices.slice();
+        const vesselUnits = (directoryData.segments || []).filter(function(s) {
+          const isStd = standardOffices.some(function(o) { return o.toLowerCase() === String(s.unitName || "").toLowerCase(); });
+          if (isStd) return false;
+          return !comp || String(s.company || "").toLowerCase() === comp.toLowerCase();
+        }).map(function(s) { return s.unitName; });
+        vesselUnits.forEach(function(u) { if (segOptions.indexOf(u) === -1) segOptions.push(u); });
+        segDl.innerHTML = segOptions.map(function(seg) { return '<option value="' + escAttr(seg) + '"></option>'; }).join("");
       }
-      updateJobOrVesselOptions(company);
-    }
-
-    function updateJobOrVesselOptions(company) {
-      isMsslMode = String(company || "").toUpperCase().indexOf("SAMDANI") !== -1;
-      const hintEl = document.getElementById("jobModeHint");
-
-      if (isMsslMode) {
-        activeJobList = (directoryData && Array.isArray(directoryData.msslVessels) && directoryData.msslVessels.length > 0)
-          ? directoryData.msslVessels : DEFAULT_MSSL_VESSELS;
-        hintEl.innerHTML = 'MM Samdani Logistics-এর জাহাজ/বার্জ এবং <b>Manager Chart of Accounts</b> লাইভ লোড হয়েছে। বিবরণ লিখে <b>✨ Process (AI)</b> চাপলে Gemini AI অটোমেটিক নারেশন ও COA সেট করবে।';
-      } else {
-        activeJobList = (directoryData && Array.isArray(directoryData.gramsiecoJobs) && directoryData.gramsiecoJobs.length > 0)
-          ? directoryData.gramsiecoJobs : ["General / Office Overhead"];
-        hintEl.innerHTML = 'Job Register থেকে <b>' + Math.max(activeJobList.length - 1, 0) + 'টি</b> জব এবং <b>Manager Chart of Accounts</b> থেকে লাইভ <b>' + coaSubGroups.length + 'টি Sub-Group</b> ও <b>' + coaLedgers.length + 'টি Ledger/Sub-Ledger</b> লোড হয়েছে।';
-      }
-      refreshAllRowJobDropdowns();
-    }
-
-    function populateSelectList(sel, list, preserveValue) {
-      const prev = preserveValue !== undefined ? preserveValue : sel.value;
-      sel.innerHTML = "";
-      list.forEach(function(item) {
-        const opt = document.createElement("option");
-        opt.value = item;
-        opt.textContent = item;
-        sel.appendChild(opt);
-      });
-      if (prev && list.indexOf(prev) !== -1) {
-        sel.value = prev;
-      } else if (prev) {
-        const customOpt = document.createElement("option");
-        customOpt.value = prev;
-        customOpt.textContent = prev;
-        sel.insertBefore(customOpt, sel.firstChild);
-        sel.value = prev;
-      }
-    }
-
-    function refreshAllRowJobDropdowns() {
-      document.querySelectorAll("#itemsContainer .item-row").forEach(function(row) {
-        const lbl = row.querySelector(".item-job-label");
-        const ctrl = row.querySelector(".row-job-controls");
-        const searchInp = row.querySelector(".item-job-search");
-        const sel = row.querySelector(".item-job");
-        if (!sel) return;
-
-        if (lbl) {
-          lbl.innerHTML = isMsslMode
-            ? 'জাহাজ / বার্জ সিলেক্ট করুন (MSSL Vessel / Barge) <span class="req">*</span>'
-            : 'জব / অ্যালটমেন্ট সিলেক্ট করুন (Job / Allotment) <span class="req">*</span>';
+      if (directoryData) {
+        const tList = [];
+        const tSeen = {};
+        function pushT(t) { const s = String(t || "").trim(); if (s && !tSeen[s.toLowerCase()]) { tSeen[s.toLowerCase()] = true; tList.push(s); } }
+        pushT("0. N/A");
+        if (comp && comp.toUpperCase().indexOf("SAMDANI") !== -1) {
+          (directoryData.msslVessels || []).forEach(pushT);
+          (directoryData.gramsiecoJobs || []).forEach(pushT);
+        } else {
+          (directoryData.gramsiecoJobs || []).forEach(pushT);
+          (directoryData.msslVessels || []).forEach(pushT);
         }
-        if (searchInp) {
-          searchInp.style.display = isMsslMode ? "none" : "block";
-          searchInp.value = "";
-        }
-        if (ctrl) ctrl.classList.toggle("no-search", isMsslMode);
-        populateSelectList(sel, activeJobList, sel.value);
-      });
-    }
-
-    function filterRowJobDropdown(searchInput) {
-      const row = searchInput.closest(".item-row");
-      const sel = row ? row.querySelector(".item-job") : null;
-      if (!sel) return;
-      const q = String(searchInput.value || "").trim().toLowerCase();
-      if (!q) { populateSelectList(sel, activeJobList, sel.value); return; }
-      const filtered = activeJobList.filter(function(item) { return String(item).toLowerCase().indexOf(q) !== -1; });
-      populateSelectList(sel, filtered.length > 0 ? filtered : ["General / Office Overhead"]);
-    }
-
-    function refreshAllRowExpenseHeadDropdowns() {
-      document.querySelectorAll("#itemsContainer .item-head").forEach(function(sel) {
-        populateSelectList(sel, coaSubGroups, sel.value);
-      });
-    }
-
-    function filterRowSubGroupDropdown(searchInput) {
-      const row = searchInput.closest(".item-row");
-      const sel = row ? row.querySelector(".item-head") : null;
-      if (!sel) return;
-      const q = String(searchInput.value || "").trim().toLowerCase();
-      if (!q) { populateSelectList(sel, coaSubGroups, sel.value); return; }
-      const filtered = coaSubGroups.filter(function(item) { return String(item).toLowerCase().indexOf(q) !== -1; });
-      populateSelectList(sel, filtered.length > 0 ? filtered : coaSubGroups);
+        if (tList.length > 1) activeTags = tList;
+        populateTagDropdowns();
+      }
+      recalcTotals();
     }
 
     function onSegmentChange() {
-      const unitName = document.getElementById("segmentSelect").value;
-      const empSel = document.getElementById("employeeSelect");
-      const prevEmp = empSel.value;
-      empSel.innerHTML = '<option value="">-- কর্মী সিলেক্ট করুন --</option>';
-      document.getElementById("empSlInput").value = "";
-      if (!directoryData || !unitName) return;
 
-      const emps = (directoryData.employeesBySegment && directoryData.employeesBySegment[unitName]) || [];
-      emps.forEach(function(emp) {
-        const opt = document.createElement("option");
-        opt.value = emp.name;
-        opt.textContent = emp.label || (emp.sl + " - " + emp.name);
-        opt.dataset.sl = emp.sl;
-        empSel.appendChild(opt);
-      });
-      if (prevEmp && emps.some(function(e) { return e.name === prevEmp; })) {
-        empSel.value = prevEmp;
-        onEmployeeChange();
+      const unitName = (document.getElementById("segmentSelect").value || "").trim();
+      const empDl = document.getElementById("employeeDatalist");
+      if (empDl) empDl.innerHTML = "";
+      currentEmpLookup = {};
+      document.getElementById("empSlInput").value = "";
+
+      if (directoryData && unitName && empDl) {
+        const isStdOffice = ["Dhaka Office", "Chittagong Office", "Khulna Office"].some(function(o) {
+          return o.toLowerCase() === unitName.toLowerCase();
+        });
+        let emps = [];
+        if (isStdOffice) {
+          emps = (directoryData.allOfficeEmployees && directoryData.allOfficeEmployees.length > 0)
+            ? directoryData.allOfficeEmployees
+            : ((directoryData.employeesBySegment && directoryData.employeesBySegment[unitName]) || []);
+        } else {
+          emps = (directoryData.employeesBySegment && directoryData.employeesBySegment[unitName]) || [];
+        }
+        emps.forEach(function(e) {
+          const label = e.label || ((e.sl ? e.sl + " - " : "") + e.name);
+          currentEmpLookup[label] = { sl: e.sl || "", name: e.name || "" };
+          if (e.name) currentEmpLookup[e.name] = { sl: e.sl || "", name: e.name || "" };
+          const o = document.createElement("option");
+          o.value = label;
+          empDl.appendChild(o);
+        });
       }
+      recalcTotals();
     }
 
     function onEmployeeChange() {
-      const empSel = document.getElementById("employeeSelect");
-      const selected = empSel.options[empSel.selectedIndex];
-      document.getElementById("empSlInput").value = (selected && selected.value) ? (selected.dataset.sl || "") : "";
-    }
 
-    function updateRowCoaBadge(row) {
-      const badge = row.querySelector(".coa-badge");
-      if (!badge) return;
-      const grp = row.dataset.coaGroup || "";
-      const subG = (row.querySelector(".item-head") && row.querySelector(".item-head").value) || "";
-      const led = row.dataset.coaLedger || "";
-      const subL = row.dataset.coaSubLedger || "";
-      const manualLed = (row.querySelector(".item-ledger") && row.querySelector(".item-ledger").value || "").trim();
-
-      const parts = [];
-      if (grp) parts.push("<b>Group:</b> " + escapeHtml(grp));
-      if (subG) parts.push("<b>Sub-Group:</b> " + escapeHtml(subG));
-      if (led) parts.push("<b>Ledger:</b> " + escapeHtml(led));
-      if (subL) parts.push("<b>Sub-Ledger:</b> " + escapeHtml(subL));
-      else if (!led && manualLed) parts.push("<b>Ledger:</b> " + escapeHtml(manualLed));
-
-      if (parts.length > 0 && (grp || led || subL)) {
-        badge.innerHTML = parts.join(" &nbsp;|&nbsp; ");
-        badge.classList.add("show");
+      const val = (document.getElementById("employeeSelect").value || "").trim();
+      const slInput = document.getElementById("empSlInput");
+      if (currentEmpLookup[val]) {
+        slInput.value = currentEmpLookup[val].sl || "";
       } else {
-        badge.innerHTML = "";
-        badge.classList.remove("show");
+        const m = val.match(/^(\d+)\s*-\s*(.*)$/);
+        slInput.value = m ? m[1] : "";
       }
+      recalcTotals();
     }
 
-    function onRowLedgerInput(inp) {
-      const row = inp.closest(".item-row");
-      if (!row) return;
-      const val = String(inp.value || "").trim();
-      const meta = coaLedgerMap[val.toLowerCase()];
-      if (meta) {
-        row.dataset.coaGroup = meta.group || row.dataset.coaGroup || "";
-        row.dataset.coaLedger = meta.ledger || val;
-        row.dataset.coaSubLedger = meta.subLedger || "";
-        if (meta.subGroup) {
-          const headSel = row.querySelector(".item-head");
-          if (headSel) populateSelectList(headSel, coaSubGroups, meta.subGroup);
-        }
-      } else {
-        row.dataset.coaLedger = val;
-        row.dataset.coaSubLedger = "";
-      }
-      updateRowCoaBadge(row);
-    }
-
-    function onRowSubGroupChange(sel) {
-      const row = sel.closest(".item-row");
-      if (!row) return;
-      const val = String(sel.value || "").trim();
-      const meta = coaSubGroupMap[val.toLowerCase()];
-      if (meta && meta.group) {
-        row.dataset.coaGroup = meta.group;
-      }
-      updateRowCoaBadge(row);
-    }
-
-    function addExpenseRow() {
-      const container = document.getElementById("itemsContainer");
-      const existingRows = container.querySelectorAll(".item-row");
-      const lastJobVal = existingRows.length > 0
-        ? (existingRows[existingRows.length - 1].querySelector(".item-job").value || "General / Office Overhead")
-        : "General / Office Overhead";
-
-      const idx = existingRows.length + 1;
-      const rowDiv = document.createElement("div");
-      rowDiv.className = "item-row";
-
-      const isCredit = getVoucherType().toLowerCase().indexOf("credit") !== -1;
-      const ledgerLbl = isCredit
-        ? 'Credit Ledger / Sub-Ledger (ঐচ্ছিক — খালি রাখলে বিবরণ থেকে অটো নেবে)'
-        : 'Debit Ledger / Sub-Ledger (ঐচ্ছিক — খালি রাখলে বিবরণ থেকে অটো নেবে)';
-
-      const jobLabelHtml = isMsslMode
-        ? 'জাহাজ / বার্জ সিলেক্ট করুন (MSSL Vessel / Barge) <span class="req">*</span>'
-        : 'জব / অ্যালটমেন্ট সিলেক্ট করুন (Job / Allotment) <span class="req">*</span>';
-
-      rowDiv.innerHTML =
-        '<div class="item-row-head">' +
-          '<span class="row-sl-label">খাত / আইটেম #' + idx + '</span>' +
-          '<button type="button" class="btn-remove" onclick="removeExpenseRow(this)">মুছুন</button>' +
-        '</div>' +
-
-        '<div class="sub-box">' +
-          '<label class="item-ledger-label">' + ledgerLbl + '</label>' +
-          '<input type="text" class="item-ledger" list="coaLedgerDatalist" placeholder="Chart of Accounts থেকে সিলেক্ট করুন বা টাইপ করুন (যেমন: MMS A/C) — ঐচ্ছিক" oninput="onRowLedgerInput(this)" onchange="onRowLedgerInput(this)">' +
-        '</div>' +
-
-        '<div class="sub-box">' +
-          '<label class="item-job-label">' + jobLabelHtml + '</label>' +
-          '<div class="row-2col row-job-controls' + (isMsslMode ? ' no-search' : '') + '">' +
-            '<input type="text" class="item-job-search" style="' + (isMsslMode ? 'display:none;' : '') + '" placeholder="জব নং, জাহাজ বা পোর্ট সার্চ করুন..." oninput="filterRowJobDropdown(this)">' +
-            '<select class="item-job" required></select>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="sub-box">' +
-          '<label>খরচের খাত / Sub-Group (Chart of Accounts) <span class="req">*</span></label>' +
-          '<div class="row-2col">' +
-            '<input type="text" class="item-head-search" placeholder="Sub-Group সার্চ করুন..." oninput="filterRowSubGroupDropdown(this)">' +
-            '<select class="item-head" required onchange="onRowSubGroupChange(this)"></select>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="row-amt-grid">' +
-          '<div>' +
-            '<label style="display:block;font-size:11.5px;font-weight:600;color:#334155;margin-bottom:4px;">বিস্তারিত বিবরণ (Particulars) <span class="req">*</span></label>' +
-            '<textarea class="item-details" rows="2" placeholder="বাংলা/ইংরেজিতে লিখুন (যেমন: Dr: MMS A/C; Panthopoth flat er mosquito net o onnano khoroch Shamim vai k nagad 017...)" required></textarea>' +
-            '<div class="narration-bar">' +
-              '<button type="button" class="btn-ai" onclick="processRowWithAi(this)">✨ Process (AI)</button>' +
-              '<span class="ai-status"></span>' +
-            '</div>' +
-            '<div class="coa-badge"></div>' +
-          '</div>' +
-          '<div>' +
-            '<label style="display:block;font-size:11.5px;font-weight:600;color:#334155;margin-bottom:4px;">টাকা (Amount BDT) <span class="req">*</span></label>' +
-            '<input type="number" class="item-amount" min="0" step="0.01" placeholder="টাকা (BDT)" required oninput="recalcTotal()">' +
-          '</div>' +
-        '</div>';
-
-      container.appendChild(rowDiv);
-      populateSelectList(rowDiv.querySelector(".item-job"), activeJobList, lastJobVal);
-      populateSelectList(rowDiv.querySelector(".item-head"), coaSubGroups, coaSubGroups[0] || "");
-      onRowSubGroupChange(rowDiv.querySelector(".item-head"));
-      renumberExpenseRows();
-    }
-
-    function removeExpenseRow(btn) {
-      const container = document.getElementById("itemsContainer");
-      if (container.children.length <= 1) {
-        const amt = container.querySelector(".item-amount");
-        const det = container.querySelector(".item-details");
-        const led = container.querySelector(".item-ledger");
-        if (amt) amt.value = "";
-        if (det) det.value = "";
-        if (led) led.value = "";
-        recalcTotal();
-        return;
-      }
-      btn.closest(".item-row").remove();
-      renumberExpenseRows();
-      recalcTotal();
-    }
-
-    function renumberExpenseRows() {
-      const rows = document.querySelectorAll("#itemsContainer .item-row");
-      rows.forEach(function(r, i) {
-        const lbl = r.querySelector(".row-sl-label");
-        if (lbl) lbl.textContent = "খাত / আইটেম #" + (i + 1);
+    function syncHeaderTagHint() {
+      const val = document.getElementById("vesselTagSelect").value;
+      document.querySelectorAll("#tripBody .t-tag").forEach(function(inp) {
+        if (!inp.value.trim()) inp.placeholder = val || "ট্যাগ";
       });
     }
 
-    function recalcTotal() {
-      let total = 0;
-      document.querySelectorAll("#itemsContainer .item-amount").forEach(function(inp) {
-        const v = parseFloat(inp.value);
-        if (!isNaN(v) && v > 0) total += v;
+    function addTripRow() {
+      const tbody = document.getElementById("tripBody");
+      const tr = document.createElement("tr");
+      const defaultDate = document.getElementById("voucherDate").value || "";
+      const defaultTag = document.getElementById("vesselTagSelect").value || "";
+      tr.innerHTML =
+        '<td class="row-num"></td>' +
+        '<td><input type="date" class="t-date" value="' + escAttr(defaultDate) + '"></td>' +
+        '<td><input type="text" class="t-from" placeholder="স্থান"></td>' +
+        '<td><input type="text" class="t-to" placeholder="স্থান"></td>' +
+        '<td><input type="text" class="t-trans" list="transportDatalist" placeholder="বাস/রিকশা"></td>' +
+        '<td><input type="text" class="t-tag" list="tagDatalist" placeholder="' + escAttr(defaultTag || 'ট্যাগ খুঁজুন') + '"></td>' +
+        '<td><input type="text" class="t-purp" placeholder="বিবরণ"></td>' +
+        '<td class="amt-cell"><input type="number" class="t-travel" min="0" step="0.01" placeholder="0" oninput="recalcTotals()"></td>' +
+        '<td class="amt-cell"><input type="number" class="t-food" min="0" step="0.01" placeholder="0" oninput="recalcTotals()"></td>' +
+        '<td class="amt-cell"><input type="number" class="t-hotel" min="0" step="0.01" placeholder="0" oninput="recalcTotals()"></td>' +
+        '<td class="tot-cell">0.00</td>' +
+        '<td style="text-align:center;"><button type="button" class="btn-del-row" onclick="removeTripRow(this)">×</button></td>';
+      tbody.appendChild(tr);
+      renumberTripRows();
+    }
+
+    function removeTripRow(btn) {
+      const tbody = document.getElementById("tripBody");
+      if (tbody.children.length <= 1) {
+        tbody.querySelectorAll("input").forEach(function(i) { if (i.type !== "date") i.value = ""; });
+        recalcTotals(); return;
+      }
+      btn.closest("tr").remove();
+      renumberTripRows();
+      recalcTotals();
+    }
+
+    function renumberTripRows() {
+      const rows = document.querySelectorAll("#tripBody tr");
+      rows.forEach(function(tr, i) { tr.querySelector(".row-num").textContent = ("0" + (i + 1)).slice(-2); });
+      document.getElementById("rowCountHint").textContent = rows.length + " সারি";
+    }
+
+    function recalcTotals() {
+      let sumT = 0, sumF = 0, sumH = 0;
+      document.querySelectorAll("#tripBody tr").forEach(function(tr) {
+        const tf = parseFloat(tr.querySelector(".t-travel").value) || 0;
+        const fd = parseFloat(tr.querySelector(".t-food").value) || 0;
+        const ht = parseFloat(tr.querySelector(".t-hotel").value) || 0;
+        const rt = Math.round((tf + fd + ht) * 100) / 100;
+        tr.querySelector(".tot-cell").textContent = fmtMoney(rt);
+        sumT += tf; sumF += fd; sumH += ht;
       });
-      document.getElementById("totalAmountDisplay").textContent = "BDT " + formatMoney(total);
-      return Math.round(total * 100) / 100;
+      const gross = Math.round((sumT + sumF + sumH) * 100) / 100;
+      const adv = Math.max(0, parseFloat(document.getElementById("advanceInput").value) || 0);
+      const net = Math.round((gross - adv) * 100) / 100;
+
+      document.getElementById("sumTravelCell").textContent = fmtMoney(sumT);
+      document.getElementById("sumFoodCell").textContent = fmtMoney(sumF);
+      document.getElementById("sumHotelCell").textContent = fmtMoney(sumH);
+      document.getElementById("sumGrossCell").textContent = fmtMoney(gross);
+      document.getElementById("sideTravel").textContent = fmtMoney(sumT);
+      document.getElementById("sideFood").textContent = fmtMoney(sumF);
+      document.getElementById("sideHotel").textContent = fmtMoney(sumH);
+      document.getElementById("sideGrossAmt").textContent = "৳ " + fmtMoney(gross);
+      document.getElementById("sideAdvAmt").textContent = "− ৳ " + fmtMoney(adv);
+      document.getElementById("sideNetAmt").textContent = "৳ " + fmtMoney(net);
+      document.getElementById("inWordsDisplay").textContent = numberToEnglishWords(net) + " Taka Only";
+
+      // Progress check
+      const hasEmp = Boolean(document.getElementById("employeeSelect").value && document.getElementById("segmentSelect").value);
+      const hasAmt = gross > 0;
+      const hasSig = strokes.length > 0;
+      const doneCount = (hasEmp ? 1 : 0) + (hasAmt ? 1 : 0) + (hasSig ? 1 : 0);
+      const pct = Math.round((doneCount / 3) * 100);
+      document.getElementById("progressPct").textContent = pct + "%";
+      document.getElementById("progressFill").style.width = pct + "%";
+      setChk("chkEmp", hasEmp); setChk("chkAmt", hasAmt); setChk("chkSig", hasSig);
+    }
+    function setChk(id, ok) {
+      const el = document.getElementById(id);
+      el.className = "chk-item" + (ok ? " done" : "");
+      el.lastElementChild.textContent = ok ? "সম্পন্ন" : "বাকি";
     }
 
-    async function processRowWithAi(btn) {
-      if (isSubmitting) return;
-      const row = btn.closest(".item-row");
-      if (!row) return;
-      const pin = getActiveStaffPin() || getSavedStaffPin();
-      if (!pin) {
-        showAlert("error", "AI Process ব্যবহার করার আগে Staff PIN দিন।");
-        return;
-      }
-
-      const detEl = row.querySelector(".item-details");
-      const ledEl = row.querySelector(".item-ledger");
-      const headEl = row.querySelector(".item-head");
-      const jobEl = row.querySelector(".item-job");
-      const amtEl = row.querySelector(".item-amount");
-      const statEl = row.querySelector(".ai-status");
-
-      const rawDetails = (detEl && detEl.value || "").trim();
-      const currentLedger = (ledEl && ledEl.value || "").trim();
-      if (!rawDetails && !currentLedger) {
-        statEl.textContent = "আগে বিবরণের ঘরে কিছু লিখুন।";
-        statEl.className = "ai-status err";
-        if (detEl) detEl.focus();
-        return;
-      }
-
-      const reqPayload = {
-        action: "ai_process",
-        pin: pin,
-        voucherType: getVoucherType(),
-        rawDetails: rawDetails,
-        currentLedger: currentLedger,
-        currentSubGroup: headEl ? headEl.value : "",
-        currentJob: jobEl ? jobEl.value : "",
-        amount: amtEl ? amtEl.value : ""
-      };
-
-      const origText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "⏳ প্রসেস হচ্ছে...";
-      statEl.textContent = "Gemini AI দিয়ে সাজানো হচ্ছে...";
-      statEl.className = "ai-status";
-
-      const onSuccess = function(res) {
-        btn.disabled = false;
-        btn.textContent = origText;
-        if (!res || res.status === "ERROR") {
-          statEl.textContent = (res && res.message) ? res.message : "AI প্রসেস ব্যর্থ হয়েছে।";
-          statEl.className = "ai-status err";
-          return;
-        }
-        if (res.narration && detEl) {
-          detEl.value = res.narration;
-        }
-        if (res.subGroup && headEl) {
-          populateSelectList(headEl, coaSubGroups, res.subGroup);
-        }
-        const displayAcc = res.subLedger || res.ledger || res.accountDisplay || "";
-        if (displayAcc && ledEl) {
-          ledEl.value = displayAcc;
-        }
-        row.dataset.coaGroup = res.group || row.dataset.coaGroup || "";
-        row.dataset.coaLedger = res.ledger || displayAcc || "";
-        row.dataset.coaSubLedger = res.subLedger || "";
-        updateRowCoaBadge(row);
-
-        statEl.textContent = "✓ AI প্রসেস সম্পন্ন (" + (res.modelUsed || "Gemini") + ")";
-        statEl.className = "ai-status ok";
-      };
-
-      const onFail = function(err) {
-        btn.disabled = false;
-        btn.textContent = origText;
-        statEl.textContent = "ত্রুটি: " + (err && err.message ? err.message : err);
-        statEl.className = "ai-status err";
-      };
-
-      if (IS_GAS) {
-        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onFail).processBillTextWithAi(reqPayload);
-        return;
-      }
-
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          credentials: "omit",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(reqPayload)
-        });
-        const data = await parseJsonResponse(res);
-        onSuccess(data);
-      } catch (err) {
-        onFail(err);
-      }
-    }
-
-    function getTotalAttachBytes() {
-      return attachmentFiles.reduce(function(sum, f) { return sum + (f.sizeBytes || 0); }, 0);
-    }
-
-    function formatFileSize(bytes) {
-      if (!bytes || bytes < 1024) return (bytes || 0) + " B";
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
-      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-    }
-
-    function estimateDataUrlBytes(dataUrl) {
-      const idx = String(dataUrl || "").indexOf(",");
-      const b64Len = idx >= 0 ? (dataUrl.length - idx - 1) : String(dataUrl || "").length;
-      return Math.round(b64Len * 0.75);
-    }
-
+    /* Attachments */
+    function getTotalAttachBytes() { return attachmentFiles.reduce(function(s, f) { return s + (f.sizeBytes || 0); }, 0); }
+    function formatFileSize(b) { return b < 1024 ? b + " B" : b < 1048576 ? (b/1024).toFixed(0) + " KB" : (b/1048576).toFixed(2) + " MB"; }
+    function estimateDataUrlBytes(u) { const i = String(u || "").indexOf(","); return Math.round(((i >= 0 ? u.length - i - 1 : String(u || "").length) * 0.75)); }
     function readFileAsDataUrl(file) {
-      return new Promise(function(resolve, reject) {
-        const reader = new FileReader();
-        reader.onload = function(e) { resolve(e.target.result); };
-        reader.onerror = function() { reject(new Error("ফাইল পড়া যায়নি: " + file.name)); };
-        reader.readAsDataURL(file);
+      return new Promise(function(res, rej) { const r = new FileReader(); r.onload = function(e) { res(e.target.result); }; r.onerror = rej; r.readAsDataURL(file); });
+    }
+    function compressImageFileToJpeg(file) {
+      return new Promise(function(res, rej) {
+        const r = new FileReader();
+        r.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const maxD = 1600; let w = img.width, h = img.height;
+            if (w > maxD || h > maxD) { const rt = Math.min(maxD/w, maxD/h); w = Math.round(w*rt); h = Math.round(h*rt); }
+            const c = document.createElement("canvas"); c.width = w; c.height = h;
+            const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
+            res(c.toDataURL("image/jpeg", 0.80));
+          };
+          img.onerror = rej; img.src = e.target.result;
+        };
+        r.onerror = rej; r.readAsDataURL(file);
       });
     }
-
     async function handleAttachmentSelect(evt) {
-      const files = Array.from(evt.target.files || []);
-      if (!files.length) return;
-      const statusEl = document.getElementById("attachStatus");
-      statusEl.textContent = "ফাইল প্রস্তুত হচ্ছে...";
 
+      const files = Array.from(evt.target.files || []);
       try {
-        for (let i = 0; i < files.length; i++) {
-          if (attachmentFiles.length >= MAX_ATTACH_FILES) {
-            showAlert("warn", "সর্বোচ্চ " + MAX_ATTACH_FILES + "টি ফাইল পর্যন্ত সংযুক্ত করা যাবে।");
-            break;
-          }
-          const file = files[i];
+        for (const file of files) {
+          if (attachmentFiles.length >= MAX_ATTACH_FILES) { showAlert("warn", "সর্বোচ্চ ২০টি ফাইল সংযুক্ত করা যাবে।"); break; }
           const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
           const isImg = file.type.indexOf("image/") === 0 || /\.(jpe?g|png|webp)$/i.test(file.name);
-          if (!isPdf && !isImg) {
-            showAlert("warn", "শুধু PDF অথবা JPG/PNG/WEBP ছবি আপলোড করা যাবে: " + file.name);
-            continue;
-          }
-          let itemObj = null;
+
+
+          if (!isPdf && !isImg) { showAlert("warn", "শুধু JPG, PNG, WebP ছবি বা PDF ফাইল সমর্থিত: " + file.name); continue; }
           if (isPdf) {
-            if (getTotalAttachBytes() + file.size > MAX_TOTAL_ATTACH_BYTES) {
-              showAlert("warn", "মোট অ্যাটাচমেন্ট সাইজ ১৫ MB-এর বেশি হয়ে যাচ্ছে — স্কিপ করা হলো: " + file.name);
-              continue;
-            }
-            const dataUrl = await readFileAsDataUrl(file);
-            itemObj = { name: file.name, mimeType: "application/pdf", dataUrl: dataUrl, sizeBytes: file.size || estimateDataUrlBytes(dataUrl) };
+            if (getTotalAttachBytes() + file.size > MAX_TOTAL_ATTACH_BYTES) { showAlert("warn", "মোট সাইজ ১৫ MB ছাড়িয়েছে।"); continue; }
+            const du = await readFileAsDataUrl(file);
+            attachmentFiles.push({ name: file.name, mimeType: "application/pdf", dataUrl: du, sizeBytes: file.size });
           } else {
-            const compressed = await compressImageFileToJpeg(file);
-            const estBytes = estimateDataUrlBytes(compressed);
-            if (getTotalAttachBytes() + estBytes > MAX_TOTAL_ATTACH_BYTES) {
-              showAlert("warn", "মোট অ্যাটাচমেন্ট সাইজ ১৫ MB-এর বেশি হয়ে যাচ্ছে — স্কিপ করা হলো: " + file.name);
-              continue;
-            }
-            const jpgName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
-            itemObj = { name: jpgName, mimeType: "image/jpeg", dataUrl: compressed, sizeBytes: estBytes };
+            const du = await compressImageFileToJpeg(file);
+            const sz = estimateDataUrlBytes(du);
+            if (getTotalAttachBytes() + sz > MAX_TOTAL_ATTACH_BYTES) { showAlert("warn", "মোট সাইজ ১৫ MB ছাড়িয়েছে।"); continue; }
+            attachmentFiles.push({ name: file.name.replace(/\.[^.]+$/, "") + ".jpg", mimeType: "image/jpeg", dataUrl: du, sizeBytes: sz });
           }
-          if (itemObj) attachmentFiles.push(itemObj);
         }
-        statusEl.textContent = attachmentFiles.length > 0
-          ? ("মোট " + attachmentFiles.length + "টি ফাইল (" + formatFileSize(getTotalAttachBytes()) + ") ফোল্ডারে আপলোডের জন্য প্রস্তুত।")
-          : "";
       } catch (err) {
-        statusEl.textContent = "";
-        showAlert("error", "অ্যাটাচমেন্ট প্রসেস করতে সমস্যা হয়েছে: " + (err && err.message ? err.message : err));
+        showAlert("error", "অ্যাটাচমেন্ট প্রসেস ব্যর্থ: " + (err && err.message ? err.message : err));
       } finally {
         evt.target.value = "";
         renderAttachmentPreviews();
       }
     }
-
-    function compressImageFileToJpeg(file) {
-      return new Promise(function(resolve, reject) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const img = new Image();
-          img.onload = function() {
-            const maxDim = 1600;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              const ratio = Math.min(maxDim / w, maxDim / h);
-              w = Math.round(w * ratio);
-              h = Math.round(h * ratio);
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w; canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.80));
-          };
-          img.onerror = function() { reject(new Error("ইমেজ লোড করা যায়নি: " + file.name)); };
-          img.src = e.target.result;
-        };
-        reader.onerror = function() { reject(new Error("ফাইল পড়া যায়নি: " + file.name)); };
-        reader.readAsDataURL(file);
-      });
-    }
-
     function renderAttachmentPreviews() {
-      const grid = document.getElementById("attachPreviewGrid");
-      const badge = document.getElementById("attachCountBadge");
-      badge.textContent = attachmentFiles.length + " / " + MAX_ATTACH_FILES + " ফাইল";
-      grid.innerHTML = "";
+      document.getElementById("attachCountBadge").textContent = attachmentFiles.length + " / " + MAX_ATTACH_FILES + " ফাইল";
+      document.getElementById("attachStatus").textContent = attachmentFiles.length > 0 ? ("মোট " + attachmentFiles.length + "টি ফাইল (" + formatFileSize(getTotalAttachBytes()) + ") প্রস্তুত।") : "";
+      const grid = document.getElementById("attachPreviewGrid"); grid.innerHTML = "";
       attachmentFiles.forEach(function(f, idx) {
-        const div = document.createElement("div");
-        div.className = "attach-thumb";
-        const isPdf = f.mimeType === "application/pdf";
-        const thumbHtml = isPdf
-          ? '<div class="pdf-tile"><span>PDF</span><small>' + escapeHtml(formatFileSize(f.sizeBytes)) + '</small></div>'
-          : '<img src="' + f.dataUrl + '" alt="Attachment ' + (idx + 1) + '">';
-        div.innerHTML =
-          '<button type="button" class="del-btn" title="মুছুন" onclick="removeAttachmentFile(' + idx + ')">&times;</button>' +
-          thumbHtml +
-          '<div class="cap" title="' + escapeAttr(f.name) + '">Att ' + (idx + 1) + ': ' + escapeHtml(f.name) + '</div>';
-        grid.appendChild(div);
+        const d = document.createElement("div"); d.className = "attach-thumb";
+        const body = f.mimeType === "application/pdf"
+          ? '<div class="pdf-tile">PDF<small>' + formatFileSize(f.sizeBytes) + '</small></div>'
+          : '<img src="' + f.dataUrl + '">';
+
+        d.innerHTML = '<button type="button" class="del-btn" onclick="if(!isSubmitting){attachmentFiles.splice(' + idx + ',1);renderAttachmentPreviews();}">×</button>' + body + '<div class="cap">' + escHtml(f.name) + '</div>';
+        grid.appendChild(d);
       });
     }
 
-    function removeAttachmentFile(idx) {
-      if (isSubmitting) return;
-      attachmentFiles.splice(idx, 1);
-      renderAttachmentPreviews();
-      document.getElementById("attachStatus").textContent = attachmentFiles.length > 0
-        ? ("মোট " + attachmentFiles.length + "টি ফাইল (" + formatFileSize(getTotalAttachBytes()) + ") ফোল্ডারে আপলোডের জন্য প্রস্তুত।")
-        : "";
-    }
-
+    /* Signature Canvas */
     function initSignaturePad() {
       sigCanvas = document.getElementById("sigCanvas");
       sigCtx = sigCanvas.getContext("2d");
       resizeSigCanvas(true);
-
-      function getPos(evt) {
-        const rect = sigCanvas.getBoundingClientRect();
-        const touch = evt.touches && evt.touches[0];
-        const clientX = touch ? touch.clientX : evt.clientX;
-        const clientY = touch ? touch.clientY : evt.clientY;
-        return { x: clientX - rect.left, y: clientY - rect.top };
+      function getPos(e) {
+        const r = sigCanvas.getBoundingClientRect();
+        const t = e.touches && e.touches[0];
+        return { x: (t ? t.clientX : e.clientX) - r.left, y: (t ? t.clientY : e.clientY) - r.top };
       }
-
-      function startDraw(evt) {
-        if (isSubmitting) return;
-        if (evt.cancelable) evt.preventDefault();
-        document.getElementById("sigBoxWrap").classList.remove("needs-fill");
-        isDrawing = true;
-        const pos = getPos(evt);
-        currentStroke = [pos];
-        sigCtx.beginPath();
-        sigCtx.moveTo(pos.x, pos.y);
-      }
-
-      function moveDraw(evt) {
-        if (!isDrawing || isSubmitting) return;
-        if (evt.cancelable) evt.preventDefault();
-        const pos = getPos(evt);
-        currentStroke.push(pos);
-        sigCtx.lineTo(pos.x, pos.y);
-        sigCtx.stroke();
-      }
-
-      function endDraw() {
-        if (!isDrawing) return;
-        isDrawing = false;
-        if (currentStroke.length > 0) {
-          strokes.push(currentStroke);
-          currentStroke = [];
-        }
-      }
-
-      sigCanvas.addEventListener("mousedown", startDraw);
-      sigCanvas.addEventListener("mousemove", moveDraw);
-      window.addEventListener("mouseup", endDraw);
-      sigCanvas.addEventListener("touchstart", startDraw, { passive: false });
-      sigCanvas.addEventListener("touchmove", moveDraw, { passive: false });
-      sigCanvas.addEventListener("touchend", endDraw);
+      function start(e) { if (isSubmitting) return; if (e.cancelable) e.preventDefault(); document.getElementById("sigBoxWrap").classList.remove("needs-fill"); isDrawing = true; const p = getPos(e); currentStroke = [p]; sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); }
+      function move(e) { if (!isDrawing || isSubmitting) return; if (e.cancelable) e.preventDefault(); const p = getPos(e); currentStroke.push(p); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); }
+      function end() { if (!isDrawing) return; isDrawing = false; if (currentStroke.length) { strokes.push(currentStroke); currentStroke = []; recalcTotals(); } }
+      sigCanvas.addEventListener("mousedown", start); sigCanvas.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
+      sigCanvas.addEventListener("touchstart", start, { passive: false }); sigCanvas.addEventListener("touchmove", move, { passive: false }); sigCanvas.addEventListener("touchend", end);
     }
-
     function resizeSigCanvas(force) {
-      if (!sigCanvas || !sigCtx) return;
-      const rect = sigCanvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      if (!force && Math.abs(rect.width - lastCanvasW) < 4) return;
-      const scaleX = lastCanvasW > 0 ? (rect.width / lastCanvasW) : 1;
-      if (lastCanvasW > 0 && scaleX !== 1) {
-        strokes = strokes.map(function(st) { return st.map(function(pt) { return { x: pt.x * scaleX, y: pt.y }; }); });
-      }
-      lastCanvasW = rect.width;
+      if (!sigCanvas) return;
+      const r = sigCanvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+      if (!force && Math.abs(r.width - lastCanvasW) < 4) return;
+      const sx = lastCanvasW > 0 ? r.width / lastCanvasW : 1;
+      if (lastCanvasW > 0 && sx !== 1) strokes = strokes.map(function(st) { return st.map(function(p) { return { x: p.x * sx, y: p.y }; }); });
+      lastCanvasW = r.width;
       const dpr = window.devicePixelRatio || 1;
-      sigCanvas.width = Math.round(rect.width * dpr);
-      sigCanvas.height = Math.round(rect.height * dpr);
+      sigCanvas.width = Math.round(r.width * dpr); sigCanvas.height = Math.round(r.height * dpr);
       sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      sigCtx.lineWidth = 2.4;
-      sigCtx.lineCap = "round";
-      sigCtx.lineJoin = "round";
-      sigCtx.strokeStyle = "#0f172a";
-      redrawSignature();
+      sigCtx.lineWidth = 2.4; sigCtx.lineCap = "round"; sigCtx.lineJoin = "round"; sigCtx.strokeStyle = "#0f172a";
+      strokes.forEach(function(st) { sigCtx.beginPath(); st.forEach(function(p, i) { if (i===0) sigCtx.moveTo(p.x,p.y); else sigCtx.lineTo(p.x,p.y); }); sigCtx.stroke(); });
     }
-
-    function redrawSignature() {
-      if (!sigCtx || !sigCanvas) return;
-      const rect = sigCanvas.getBoundingClientRect();
-      sigCtx.clearRect(0, 0, rect.width || sigCanvas.width, rect.height || sigCanvas.height);
-      strokes.forEach(function(st) {
-        if (!st.length) return;
-        sigCtx.beginPath();
-        st.forEach(function(pt, idx) {
-          if (idx === 0) sigCtx.moveTo(pt.x, pt.y);
-          else sigCtx.lineTo(pt.x, pt.y);
-        });
-        sigCtx.stroke();
-      });
-    }
-
     function clearSignature() {
-      if (isSubmitting) return;
-      strokes = [];
-      currentStroke = [];
-      if (sigCtx && sigCanvas) {
-        const rect = sigCanvas.getBoundingClientRect();
-        sigCtx.clearRect(0, 0, rect.width || sigCanvas.width, rect.height || sigCanvas.height);
-      }
+      if (isSubmitting) return; strokes = []; currentStroke = [];
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); recalcTotals();
     }
-
     function getNormalizedSignaturePath() {
       if (!strokes.length) return "";
-      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      strokes.forEach(function(st) {
-        st.forEach(function(pt) {
-          if (pt.x < minX) minX = pt.x;
-          if (pt.y < minY) minY = pt.y;
-          if (pt.x > maxX) maxX = pt.x;
-          if (pt.y > maxY) maxY = pt.y;
-        });
-      });
-      if (!isFinite(minX)) return "";
-      const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
-      const pad = 8, targetW = 300 - pad * 2, targetH = 100 - pad * 2;
-      const scale = Math.min(targetW / w, targetH / h);
-      const offsetX = pad + (targetW - w * scale) / 2;
-      const offsetY = pad + (targetH - h * scale) / 2;
-      const dParts = [];
-      strokes.forEach(function(st) {
-        if (!st.length) return;
-        st.forEach(function(pt, idx) {
-          const sx = Math.round(((pt.x - minX) * scale + offsetX) * 10) / 10;
-          const sy = Math.round(((pt.y - minY) * scale + offsetY) * 10) / 10;
-          dParts.push((idx === 0 ? "M " : "L ") + sx + " " + sy);
-        });
-      });
-      return dParts.join(" ");
+      let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+      strokes.forEach(function(st) { st.forEach(function(p) { minX=Math.min(minX,p.x); minY=Math.min(minY,p.y); maxX=Math.max(maxX,p.x); maxY=Math.max(maxY,p.y); }); });
+      const w=Math.max(maxX-minX,1), h=Math.max(maxY-minY,1), pad=8, sc=Math.min((300-16)/w,(100-16)/h);
+      const ox=pad+(284-w*sc)/2, oy=pad+(84-h*sc)/2, parts=[];
+      strokes.forEach(function(st) { st.forEach(function(p,i) { parts.push((i===0?"M ":"L ")+(Math.round(((p.x-minX)*sc+ox)*10)/10)+" "+(Math.round(((p.y-minY)*sc+oy)*10)/10)); }); });
+      return parts.join(" ");
     }
 
     function setFormLocked(locked) {
-      isSubmitting = locked;
-      document.getElementById("btnSubmit").disabled = locked;
-      document.getElementById("btnAddRow").disabled = locked;
-      document.getElementById("btnClearSig").disabled = locked;
-      document.getElementById("btnRefreshDir").disabled = locked;
-      document.getElementById("unlockPinBtn").disabled = locked;
-      document.getElementById("attachFileInput").disabled = locked;
-      document.getElementById("loadingOverlay").classList.toggle("show", locked);
+      const ids = ["btnSubmit", "btnAddRow", "btnClearSig", "btnRefreshDir", "unlockPinBtn", "attachFileInput"];
+      ids.forEach(function(id) { const el = document.getElementById(id); if (el) el.disabled = Boolean(locked); });
+      const overlay = document.getElementById("loadingOverlay");
+      if (overlay) overlay.classList.toggle("show", Boolean(locked));
+    }
 
-      document.querySelectorAll("#gbForm input, #gbForm textarea").forEach(function(el) {
-        if (el.id !== "empSlInput" && el.type !== "file") el.readOnly = locked;
-      });
-      document.querySelectorAll("#gbForm select, #gbForm .btn-ai").forEach(function(el) {
-        el.disabled = locked;
-      });
+    function isoToDmy(s) {
+      const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? (m[3] + "/" + m[2] + "/" + m[1]) : s;
     }
 
     async function handleFormSubmit(evt) {
       evt.preventDefault();
       if (isSubmitting) return;
       hideAlert();
-
-      if (!isApiConfigured()) { showAlert("error", "API_URL এখনো কনফিগার করা হয়নি।"); return; }
-
       const pin = getActiveStaffPin() || getSavedStaffPin();
-      if (!pin) {
-        const pinInp = document.getElementById("staffPinInput");
-        if (pinInp) { pinInp.classList.add("needs-fill"); pinInp.focus(); }
-        showAlert("error", "অনুগ্রহ করে আগে উপরের বক্সে Staff PIN লিখুন।");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
+      if (!pin) { showAlert("error", "আগে উপরের বক্সে Staff PIN দিন।"); document.getElementById("staffPinInput").focus(); return; }
 
       const company = document.getElementById("companySelect").value;
-      const unitName = document.getElementById("segmentSelect").value;
-      const empName = document.getElementById("employeeSelect").value;
-      const empSl = document.getElementById("empSlInput").value;
-      const voucherDate = document.getElementById("voucherDate").value;
-      const voucherType = getVoucherType();
-      const overallParticular = document.getElementById("overallParticular").value.trim();
+      const branch  = document.getElementById("segmentSelect").value;
 
-      const yrMatch = String(voucherDate || "").match(/^(\d{4})-/);
-      const yrNum = yrMatch ? parseInt(yrMatch[1], 10) : 0;
-      if (yrNum < 2020 || yrNum > 2035) {
-        showAlert("error", "তারিখের বছর সঠিক নয় (" + voucherDate + ")। অনুগ্রহ করে ২০২০ থেকে ২০৩৫-এর মধ্যে সঠিক তারিখ দিন।");
+      const empRaw  = (document.getElementById("employeeSelect").value || "").trim();
+      const empName = currentEmpLookup[empRaw] ? currentEmpLookup[empRaw].name : empRaw.replace(/^\d+\s*-\s*/, "").trim();
+      const slCode  = document.getElementById("empSlInput").value;
+      const vDateIso = document.getElementById("voucherDate").value;
+
+      const vYear = parseInt((vDateIso || "").slice(0, 4), 10);
+      if (!vYear || vYear < 2020 || vYear > 2035) {
+        showAlert("error", "তারিখের বছর সঠিক নয় (" + vDateIso + ")। অনুগ্রহ করে ২০২০ থেকে ২০৩৫-এর মধ্যে সঠিক তারিখ দিন।");
         document.getElementById("voucherDate").focus();
         return;
       }
+      const voucherDate = isoToDmy(vDateIso);
+      const tagVessel = document.getElementById("vesselTagSelect").value || "0. N/A";
+      const voucherNo = document.getElementById("voucherNoInput").value.trim();
+      const advance = Math.max(0, parseFloat(document.getElementById("advanceInput").value) || 0);
 
-      if (!company || !unitName || !empName) {
-        showAlert("error", "অনুগ্রহ করে কোম্পানি, শাখা/ইউনিট এবং কর্মীর নাম সিলেক্ট করুন।");
-        return;
-      }
+      if (!company || !branch || !empName) { showAlert("error", "কোম্পানি, শাখা এবং কর্মীর নাম সিলেক্ট করুন।"); return; }
 
-      const items = [];
-      const uniqueJobs = [];
-      const seenJobs = {};
-      let totalAmount = 0;
+      const rows = [];
+      let tSum = 0, fSum = 0, hSum = 0;
+      const tNarrs = [], fTags = [], hTags = [];
+      document.querySelectorAll("#tripBody tr").forEach(function(tr, idx) {
+        const tf = Math.round((parseFloat(tr.querySelector(".t-travel").value) || 0) * 100) / 100;
+        const fd = Math.round((parseFloat(tr.querySelector(".t-food").value) || 0) * 100) / 100;
+        const ht = Math.round((parseFloat(tr.querySelector(".t-hotel").value) || 0) * 100) / 100;
+        const from = tr.querySelector(".t-from").value.trim();
+        const to = tr.querySelector(".t-to").value.trim();
+        const trans = tr.querySelector(".t-trans").value.trim();
+        const tag = tr.querySelector(".t-tag").value.trim() || tagVessel;
+        const purp = tr.querySelector(".t-purp").value.trim();
+        const rDate = isoToDmy(tr.querySelector(".t-date").value || vDateIso);
 
-      document.querySelectorAll("#itemsContainer .item-row").forEach(function(row, idx) {
-        const rowJob = (row.querySelector(".item-job") && row.querySelector(".item-job").value) || "General / Office Overhead";
-        const head = row.querySelector(".item-head").value;
-        const details = row.querySelector(".item-details").value.trim();
-        const ledgerInput = (row.querySelector(".item-ledger") && row.querySelector(".item-ledger").value || "").trim();
-        const amt = Math.round((parseFloat(row.querySelector(".item-amount").value) || 0) * 100) / 100;
-
-        const grp = row.dataset.coaGroup || (coaSubGroupMap[head.toLowerCase()] ? coaSubGroupMap[head.toLowerCase()].group : "");
-        const ledMeta = coaLedgerMap[ledgerInput.toLowerCase()];
-        const ledgerName = row.dataset.coaLedger || (ledMeta ? ledMeta.ledger : ledgerInput);
-        const subLedgerName = row.dataset.coaSubLedger || (ledMeta ? ledMeta.subLedger : "");
-
-        if (amt > 0) {
-          totalAmount = Math.round((totalAmount + amt) * 100) / 100;
-          items.push({
-            sl: ("0" + (idx + 1)).slice(-2),
-            jobName: rowJob,
-            group: grp,
-            subGroup: head,
-            head: head,
-            ledger: ledgerName,
-            subLedger: subLedgerName,
-            debitAccount: subLedgerName || ledgerName || ledgerInput,
-            details: details,
-            amount: amt
-          });
-          const jKey = rowJob.toLowerCase();
-          if (!seenJobs[jKey]) { seenJobs[jKey] = true; uniqueJobs.push(rowJob); }
+        if (tf + fd + ht > 0) {
+          rows.push({ sl: rows.length + 1, date: rDate, from: from || "-", to: to || "-", transport: trans || "-", tag: tag, purpose: purp || "-", travelFare: tf, fooding: fd, hotel: ht, rowTotal: Math.round((tf+fd+ht)*100)/100 });
+          tSum += tf; fSum += fd; hSum += ht;
+          if (tf > 0) tNarrs.push(tag + (from || to ? (" from " + (from||"-") + " to " + (to||"-")) : ""));
+          if (fd > 0 && fTags.indexOf(tag) === -1) fTags.push(tag);
+          if (ht > 0 && hTags.indexOf(tag) === -1) hTags.push(tag);
         }
       });
 
-      if (totalAmount <= 0 || items.length === 0) {
-        showAlert("error", "অনুগ্রহ করে কমপক্ষে একটি খাতে বৈধ বিলের পরিমাণ লিখুন।");
-        return;
-      }
+      const gross = Math.round((tSum + fSum + hSum) * 100) / 100;
+      if (gross <= 0 || rows.length === 0) { showAlert("error", "কমপক্ষে একটি সারিতে বৈধ খরচের টাকা লিখুন।"); return; }
 
-      const signatureSvg = getNormalizedSignaturePath();
-      if (!signatureSvg) {
+      const sigSvg = getNormalizedSignaturePath();
+      if (!sigSvg) {
         document.getElementById("sigBoxWrap").classList.add("needs-fill");
         showAlert("error", "অনুগ্রহ করে দাবিকারীর ডিজিটাল স্বাক্ষর বক্সের ভেতর স্বাক্ষর করুন।");
-        document.getElementById("sigBoxWrap").scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
 
       const payload = {
+        action: "submit",
         pin: pin,
-        company: company,
-        segment: unitName,
-        unitName: unitName,
-        employeeSl: empSl,
+        voucherNo: voucherNo,
+        voucherDate: voucherDate,
         employeeName: empName,
-        voucherType: voucherType,
-        jobName: uniqueJobs.join(", ") || "General / Office Overhead",
-        jobNames: uniqueJobs,
-        date: voucherDate,
-        particular: overallParticular,
-        items: items,
-        totalAmount: totalAmount,
+        slCode: slCode,
+        company: company,
+        branch: branch,
+        tagVessel: tagVessel,
+        travelAmount: Math.round(tSum * 100) / 100,
+        travelNarration: tNarrs.length ? ("Travel & conveyance expense for " + tNarrs.join("; ")) : "",
+        foodAmount: Math.round(fSum * 100) / 100,
+        foodNarration: fTags.length ? ("Fooding expense for " + fTags.join(", ")) : "",
+        hotelAmount: Math.round(hSum * 100) / 100,
+        hotelNarration: hTags.length ? ("Hotel accommodation & stay expense for " + hTags.join(", ")) : "",
+        grossAmount: gross,
+        advance: advance,
+        netPayable: Math.round((gross - advance) * 100) / 100,
+        rows: rows,
         attachments: attachmentFiles.map(function(f) { return { name: f.name, mimeType: f.mimeType, dataUrl: f.dataUrl }; }),
-        signatureSvg: signatureSvg
+        signatureSvg: sigSvg,
+        appTask: "web"
       };
 
+
+      isSubmitting = true;
       setFormLocked(true);
 
-      const handleSuccess = function(res) {
+      const done = function(res) {
+
+        isSubmitting = false;
         setFormLocked(false);
-        if (!res) { showAlert("error", "সার্ভার থেকে কোনো রেসপন্স পাওয়া যায়নি।"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-        if (res.authError) {
+
+        if (res && res.authError) {
           clearSavedStaffPin(res.message || "ভুল Staff PIN।", true);
           showAlert("error", res.message || "ভুল Staff PIN।");
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
-        if (res.status === "ERROR") {
-          showAlert("error", res.message || "জেনারেল বিল সাবমিট করা যায়নি।");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          return;
+        if (!res || res.status === "error" || res.status === "ERROR") {
+          showAlert("error", (res && res.message) ? res.message : "সাবমিট ব্যর্থ হয়েছে।"); return;
         }
-
         saveStaffPin(pin);
-        if (res.pdfBase64) {
-          lastPdfPayload = { base64: res.pdfBase64, fileName: res.fileName || ((res.voucherNo || "GB") + ".pdf") };
-          triggerPdfDownload(lastPdfPayload.base64, lastPdfPayload.fileName);
-        }
-
-        const isDup = res.status === "DUPLICATE_RESOLVED" || res.duplicate;
-        const type = isDup ? "warn" : "success";
-        const title = isDup
-          ? ("ডুপ্লিকেট সাবমিশন প্রতিরোধ হয়েছে — ভাউচার নং: " + escapeHtml(res.voucherNo || ""))
-          : ("সফলভাবে সংরক্ষিত হয়েছে — ভাউচার নং: " + escapeHtml(res.voucherNo || ""));
-
-        let html = '<div><b>' + title + '</b></div>';
-        html += '<div style="margin-top:4px;">' + escapeHtml(res.message || "") + '</div>';
-        if (res.approvalStage) html += '<div style="margin-top:4px;font-size:12px;">স্ট্যাটাস: <b>' + escapeHtml(res.approvalStage) + '</b></div>';
+        if (res.mainPdfBase64) { lastMainPdf = { base64: res.mainPdfBase64, name: res.mainFileName || "Main.pdf" }; downloadB64(lastMainPdf.base64, lastMainPdf.name); }
+        if (res.ledgerPdfBase64) { lastLedgerPdf = { base64: res.ledgerPdfBase64, name: res.ledgerFileName || "Ledger.pdf" }; }
+        let html = '<b>✓ সফলভাবে সংরক্ষিত — ভাউচার নং: ' + escHtml(res.voucherNo || voucherNo) + '</b>';
+        if (res.duplicate) html = '<b>ডুপ্লিকেট সাবমিশন প্রতিরোধ হয়েছে — ভাউচার নং: ' + escHtml(res.voucherNo || voucherNo) + '</b>';
         html += '<div class="alert-actions">';
-        if (res.pdfBase64) html += '<button type="button" class="btn-link primary" onclick="redownloadLastPdf()">পুনরায় PDF ডাউনলোড</button>';
-        if (res.empPdfUrl) html += '<a class="btn-link" href="' + escapeAttr(res.empPdfUrl) + '" target="_blank" rel="noopener">Drive-এ দেখুন</a>';
-        if (res.empFolderUrl) html += '<a class="btn-link" href="' + escapeAttr(res.empFolderUrl) + '" target="_blank" rel="noopener">ফোল্ডার খুলুন (সব ফাইল)</a>';
-        html += '<button type="button" class="btn-link" onclick="resetForNewVoucher()">নতুন বিল তৈরি করুন</button>';
-        html += '</div>';
+        if (lastMainPdf) html += '<button type="button" class="btn-link primary" onclick="downloadB64(lastMainPdf.base64,lastMainPdf.name)">Main PDF ডাউনলোড</button>';
+        if (lastLedgerPdf) html += '<button type="button" class="btn-link primary" onclick="downloadB64(lastLedgerPdf.base64,lastLedgerPdf.name)">Ledger PDF ডাউনলোড</button>';
+        if (res.empVoucherFolderUrl) html += '<a class="btn-link" href="' + escAttr(res.empVoucherFolderUrl) + '" target="_blank">Drive ফোল্ডার খুলুন</a>';
+        html += '<button type="button" class="btn-link" onclick="resetForNewVoucher()">নতুন ভাউচার</button></div>';
+        showAlert(res.duplicate ? "warn" : "success", html, true);
 
-        showAlert(type, html, true);
+        if (res.nextVoucherNo) {
+          if (directoryData) directoryData.nextVoucherNo = res.nextVoucherNo;
+          document.getElementById("voucherNoInput").value = "";
+        }
+        updateVoucherNoPreview();
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
 
-      const handleError = function(err) {
+      const fail = function(err) {
+
+        isSubmitting = false;
         setFormLocked(false);
-        showAlert("error", "সাবমিশন ব্যর্থ হয়েছে: " + (err && err.message ? err.message : err));
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        showAlert("error", "সাবমিশন ত্রুটি: " + (err && err.message ? err.message : err));
       };
 
-      if (IS_GAS) {
-        google.script.run.withSuccessHandler(handleSuccess).withFailureHandler(handleError).submitGeneralBill(payload);
-        return;
-      }
-
+      if (IS_GAS) { google.script.run.withSuccessHandler(done).withFailureHandler(fail).submitTravelBillFromWeb(payload); return; }
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          credentials: "omit",
-          redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await parseJsonResponse(res);
-        handleSuccess(data);
-      } catch (err) {
-        handleError(err);
-      }
+        const res = await fetch(API_URL, { method: "POST", credentials: "omit", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+
+        const rawText = await res.text();
+        if (!res.ok) throw new Error("সার্ভার থেকে সঠিক JSON পাওয়া যায়নি। Apps Script Web App ডেপ্লয়মেন্ট ও API_URL চেক করুন।");
+        let parsedJson;
+        try { parsedJson = JSON.parse(rawText); } catch (e) { throw new Error("সার্ভার থেকে সঠিক JSON পাওয়া যায়নি। Apps Script Web App ডেপ্লয়মেন্ট ও API_URL চেক করুন।"); }
+        done(parsedJson);
+      } catch (e) { fail(e); }
     }
 
-    function triggerPdfDownload(base64Data, fileName) {
-      try {
-        const byteChars = atob(base64Data);
-        const byteNums = new Array(byteChars.length);
-        for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
-        const blob = new Blob([new Uint8Array(byteNums)], { type: "application/pdf" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = fileName;
-        document.body.appendChild(a); a.click();
-        setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
-      } catch (e) { console.error("PDF download error:", e); }
+    function downloadB64(b64, name) {
+      const bc = atob(b64), arr = new Uint8Array(bc.length);
+      for (let i = 0; i < bc.length; i++) arr[i] = bc.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([arr], { type: "application/pdf" }));
+      const a = document.createElement("a"); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1200);
     }
 
-    function redownloadLastPdf() {
-      if (lastPdfPayload) triggerPdfDownload(lastPdfPayload.base64, lastPdfPayload.fileName);
-    }
 
     function resetForNewVoucher() {
-      document.getElementById("itemsContainer").innerHTML = "";
-      addExpenseRow();
-      document.getElementById("overallParticular").value = "";
-      attachmentFiles = [];
-      renderAttachmentPreviews();
-      document.getElementById("attachStatus").textContent = "";
-      recalcTotal();
-      clearSignature();
-      initDateDefault();
-      hideAlert();
+      document.getElementById("voucherNoInput").value = "";
+      lastMainPdf = null;
+      lastLedgerPdf = null;
+      document.getElementById("tripBody").innerHTML = "";
+      for (let i = 0; i < 3; i++) addTripRow();
+      document.getElementById("advanceInput").value = "0";
+      attachmentFiles = []; renderAttachmentPreviews();
+      clearSignature(); initDateDefault(); recalcTotals(); hideAlert();
+
+      updateVoucherNoPreview();
     }
 
     function showAlert(type, content, isHtml) {
-      const box = document.getElementById("statusAlert");
-      box.className = "alert show alert-" + type;
-      if (isHtml) box.innerHTML = content;
-      else box.textContent = content;
+      const b = document.getElementById("statusAlert"); b.className = "alert show alert-" + type;
+      if (isHtml) b.innerHTML = content; else b.textContent = content;
     }
+    function hideAlert() { const b = document.getElementById("statusAlert"); b.className = "alert"; b.innerHTML = ""; }
+    function fmtMoney(n) { return (isNaN(n) ? 0 : n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function escHtml(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    function escAttr(s) { return escHtml(s); }
 
-    function hideAlert() {
-      const box = document.getElementById("statusAlert");
-      box.className = "alert";
-      box.innerHTML = "";
+    function numberToEnglishWords(num) {
+      const n = Math.round((Number(num) || 0) * 100) / 100;
+      if (n === 0) return "Zero";
+      const neg = n < 0, whole = Math.floor(Math.abs(n)), paisa = Math.round((Math.abs(n) - whole) * 100);
+      const ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+      const tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+      function two(v){ return v<20?ones[v]:tens[Math.floor(v/10)]+(v%10?" "+ones[v%10]:""); }
+      function three(v){ const h=Math.floor(v/100),r=v%100; return (h?ones[h]+" Hundred":"")+(r?(h?" ":"")+two(r):""); }
+      function conv(v){
+        if(!v)return"";
+        const c=Math.floor(v/1e7); v%=1e7; const l=Math.floor(v/1e5); v%=1e5; const t=Math.floor(v/1e3), r=v%1e3;
+        return [c?conv(c)+" Crore":"",l?two(l)+" Lakh":"",t?two(t)+" Thousand":"",r?three(r):""].filter(Boolean).join(" ");
+      }
+      return (neg?"Minus ":"") + (whole?conv(whole):"Zero") + (paisa?" and "+two(paisa)+" Paisa":"");
     }
-
-    function formatMoney(n) {
-      const num = isNaN(n) ? 0 : n;
-      return num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function escapeHtml(s) {
-      return String(s == null ? "" : s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function escapeAttr(s) { return escapeHtml(s); }
   </script>
 </body>
 </html>
