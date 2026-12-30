@@ -1008,6 +1008,7 @@
     }
 
 
+
     function populateCompanies() {
       if (!directoryData) return;
       const compInp = document.getElementById("companySelect");
@@ -1031,86 +1032,38 @@
       refreshAllRowExpenseHeadDropdowns();
       onCompanyChange();
     }
-      if (!directoryData) return;
-      const compSel = document.getElementById("companySelect");
-      const prevVal = compSel.value;
-      compSel.innerHTML = '<option value="">-- কোম্পানি সিলেক্ট করুন --</option>';
-
-      const companies = directoryData.companies || Object.keys(directoryData.companyUnitMap || {});
-      companies.forEach(function(c) {
-        const opt = document.createElement("option");
-        opt.value = c;
-        opt.textContent = c;
-        compSel.appendChild(opt);
-      });
-
-      if (prevVal && companies.indexOf(prevVal) !== -1) {
-        compSel.value = prevVal;
-      } else if (companies.indexOf("GRAMSIECO LIMITED") !== -1) {
-        compSel.value = "GRAMSIECO LIMITED";
-      }
-
-      document.getElementById("dirStatus").textContent = "COA লাইভ (" + coaSubGroups.length + " Sub-Group, " + coaLedgers.length + " Ledger)";
-      refreshAllRowExpenseHeadDropdowns();
-      onCompanyChange();
-
 
     const STANDARD_OFFICE_BRANCHES = ["Dhaka Office", "Chittagong Office", "Khulna Office"];
+
     function onCompanyChange() {
       const company = (document.getElementById("companySelect").value || "").trim();
       const segList = document.getElementById("segmentList");
       if (segList) segList.innerHTML = "";
 
-      if (directoryData) {
-        const addedUnits = new Set();
+      if (directoryData && segList) {
+        const addedUnits = {};
         STANDARD_OFFICE_BRANCHES.forEach(function(b) {
-          if (segList) {
-            const opt = document.createElement("option");
-            opt.value = b;
-            segList.appendChild(opt);
-            addedUnits.add(b.toLowerCase());
-          }
+          const opt = document.createElement("option");
+          opt.value = b;
+          segList.appendChild(opt);
+          addedUnits[b.toLowerCase()] = true;
         });
         if (company) {
           const matchedSegments = (directoryData.segments || []).filter(function(s) {
             return String(s.company || "").toLowerCase() === company.toLowerCase();
           });
           matchedSegments.forEach(function(seg) {
-            if (seg.unitName && !addedUnits.has(seg.unitName.toLowerCase())) {
+            const u = String(seg.unitName || "").trim();
+            if (u && !addedUnits[u.toLowerCase()]) {
               const opt = document.createElement("option");
-              opt.value = seg.unitName;
-              if (segList) segList.appendChild(opt);
-              addedUnits.add(seg.unitName.toLowerCase());
+              opt.value = u;
+              segList.appendChild(opt);
+              addedUnits[u.toLowerCase()] = true;
             }
           });
         }
       }
       onSegmentChange();
-      updateJobOrVesselOptions(company);
-    }
-      const company = document.getElementById("companySelect").value;
-      const segSel = document.getElementById("segmentSelect");
-      const empSel = document.getElementById("employeeSelect");
-      const prevSeg = segSel.value;
-      segSel.innerHTML = '<option value="">-- শাখা / ইউনিট সিলেক্ট করুন --</option>';
-      empSel.innerHTML = '<option value="">-- আগে শাখা/ইউনিট সিলেক্ট করুন --</option>';
-      document.getElementById("empSlInput").value = "";
-
-      if (directoryData && company) {
-        const matchedSegments = (directoryData.segments || []).filter(function(s) {
-          return String(s.company || "").toLowerCase() === company.toLowerCase();
-        });
-        matchedSegments.forEach(function(seg) {
-          const opt = document.createElement("option");
-          opt.value = seg.unitName;
-          opt.textContent = seg.unitName;
-          segSel.appendChild(opt);
-        });
-        if (prevSeg && matchedSegments.some(function(s) { return s.unitName === prevSeg; })) {
-          segSel.value = prevSeg;
-          onSegmentChange();
-        }
-      }
       updateJobOrVesselOptions(company);
     }
 
@@ -1120,11 +1073,29 @@
 
       if (isMsslMode) {
         activeJobList = (directoryData && Array.isArray(directoryData.msslVessels) && directoryData.msslVessels.length > 0)
+          ? directoryData.msslVessels
+          : DEFAULT_MSSL_VESSELS;
+        if (hintEl) {
+          hintEl.innerHTML = 'MM Samdani মোড চালু আছে — নিচের প্রতিটি সারিতে <b>জাহাজ / বার্জ</b> সিলেক্ট করুন। একাধিক লেজার যোগ করলে পাতা-১ এ <b>Top Sheet</b> এবং পাতা-২ থেকে প্রতি পাতায় ৩টি করে আলাদা লেজার ভাউচার তৈরি হবে।';
+        }
+      } else {
+        activeJobList = (directoryData && Array.isArray(directoryData.gramsiecoJobs) && directoryData.gramsiecoJobs.length > 0)
+          ? directoryData.gramsiecoJobs
+          : ["General / Office Overhead"];
+        if (hintEl) {
+          hintEl.innerHTML = 'Manager Chart of Accounts থেকে লাইভ Sub-Group ও Ledger/Sub-Ledger লোড হবে। একাধিক লেজার যোগ করলে পাতা-১ এ <b>Top Sheet</b> এবং পাতা-২ থেকে প্রতি পাতায় ৩টি করে আলাদা লেজার ভাউচার তৈরি হবে। <b>Process</b> না চেপে সাবমিট করলেও ব্যাকগ্রাউন্ডে অটোমেটিক শিট ও PDF রিভাইস হয়ে যাবে।';
+        }
+      }
+      refreshAllRowJobDropdowns();
+    }
+
+    function populateSelectList(sel, list, preserveValue, allowCustomFallback) {
+      if (!sel) return;
       const prev = preserveValue !== undefined ? preserveValue : sel.value;
       sel.innerHTML = "";
       list.forEach(function(item) {
         const opt = document.createElement("option");
-        opt.value = item;
+          opt.value = item;
         opt.textContent = item;
         sel.appendChild(opt);
       });
@@ -1171,7 +1142,6 @@
       populateSelectList(sel, filtered.length > 0 ? filtered : ["General / Office Overhead"]);
     }
 
-
     function refreshAllRowExpenseHeadDropdowns() {
       document.querySelectorAll("#itemsContainer .item-row").forEach(function(row) {
         const sel = row.querySelector(".item-head");
@@ -1192,7 +1162,6 @@
       const filtered = coaSubGroups.filter(function(item) { return String(item).toLowerCase().indexOf(q) !== -1; });
       populateSelectList(sel, filtered.length > 0 ? filtered : coaSubGroups);
     }
-
 
     function onSegmentChange() {
       const unitName = (document.getElementById("segmentSelect").value || "").trim();
@@ -1223,34 +1192,6 @@
       });
       onEmployeeChange();
     }
-      const unitName = document.getElementById("segmentSelect").value;
-      const empSel = document.getElementById("employeeSelect");
-      const prevEmp = empSel.value;
-      empSel.innerHTML = '<option value="">-- কর্মী সিলেক্ট করুন --</option>';
-      document.getElementById("empSlInput").value = "";
-      if (!directoryData || !unitName) return;
-
-      const emps = (directoryData.employeesBySegment && directoryData.employeesBySegment[unitName]) || [];
-      emps.forEach(function(emp) {
-        const opt = document.createElement("option");
-        opt.value = emp.name;
-        opt.textContent = emp.label || (emp.sl + " - " + emp.name);
-        opt.dataset.sl = emp.sl;
-        empSel.appendChild(opt);
-      });
-      if (prevEmp && emps.some(function(e) { return e.name === prevEmp; })) {
-        empSel.value = prevEmp;
-        onEmployeeChange();
-      }
-    }
-
-    function onEmployeeChange() {
-      const empSel = document.getElementById("employeeSelect");
-      const selected = empSel.options[empSel.selectedIndex];
-      document.getElementById("empSlInput").value = (selected && selected.value) ? (selected.dataset.sl || "") : "";
-    }
-
-    function updateRowCoaBadge(row) {
 
     function onEmployeeChange() {
       const empInp = document.getElementById("employeeSelect");
@@ -1261,7 +1202,10 @@
         return;
       }
       let matchedSl = "";
-      const allEmps = (directoryData.allOfficeEmployees || []).concat(Object.values(directoryData.employeesBySegment || {}).flat());
+      const segEmps = Object.values(directoryData.employeesBySegment || {}).reduce(function(acc, arr) {
+        return acc.concat(Array.isArray(arr) ? arr : []);
+      }, []);
+      const allEmps = (directoryData.allOfficeEmployees || []).concat(segEmps);
       for (let i = 0; i < allEmps.length; i++) {
         const e = allEmps[i];
         if (e && e.name && e.name.toLowerCase() === empVal) {
@@ -1271,6 +1215,10 @@
       }
       if (empSlInput) empSlInput.value = matchedSl;
     }
+
+    function updateRowCoaBadge(row) {
+      if (!row) return;
+      const badge = row.querySelector(".coa-badge");
       if (!badge) return;
       const grp = row.dataset.coaGroup || "";
       const subG = (row.querySelector(".item-head") && row.querySelector(".item-head").value) || "";
