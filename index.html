@@ -590,6 +590,25 @@
         </div>
 
         <div class="grid-2">
+          <div class="field">
+            <label for="paymentModeSelect">পেমেন্ট মোড (Payment Mode) <span class="req">*</span></label>
+            <select id="paymentModeSelect" required onchange="updateContraAccountOptions()">
+              <option value="Cash" selected>Cash</option>
+              <option value="Bank">Bank</option>
+              <option value="Advance Adjustment">Advance Adjustment</option>
+              <option value="Payable / Party A/C">Payable / Party A/C</option>
+              <option value="Receivable / Party A/C">Receivable / Party A/C</option>
+              <option value="Inter-Company A/C">Inter-Company A/C</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="contraAccountInput">কন্ট্রা লেজার (Contra / Payment Account) <span class="req">*</span></label>
+            <input type="text" id="contraAccountInput" list="contraAccountList" required placeholder="কন্ট্রা লেজার সিলেক্ট বা টাইপ করুন">
+            <datalist id="contraAccountList"></datalist>
+          </div>
+        </div>
+
+        <div class="grid-2">
           <div class="field" style="margin-bottom: 0;">
             <label for="employeeSelect">কর্মীর নাম ও আইডি (Employee) <span class="req">*</span></label>
 
@@ -721,6 +740,8 @@
 
     let isLiveCoaLoaded = false;
     let coaLedgers      = [];
+
+    let coaBankLedgers  = [];
     let coaSubGroupMap  = {};
     let coaLedgerMap    = {};
     let isMsslMode      = false;
@@ -841,6 +862,8 @@
       initSignaturePad();
       addExpenseRow();
 
+      updateContraAccountOptions();
+
       const pinInp = document.getElementById("staffPinInput");
       if (pinInp) {
         pinInp.addEventListener("input", function() { pinInp.classList.remove("needs-fill"); });
@@ -899,6 +922,8 @@
           ? 'Credit Ledger / Sub-Ledger (ঐচ্ছিক — খালি রাখলে বিবরণ থেকে অটো নেবে)'
           : 'Debit Ledger / Sub-Ledger (ঐচ্ছিক — খালি রাখলে বিবরণ থেকে অটো নেবে)';
       });
+
+      updateContraAccountOptions();
     }
 
     function bootstrapDirectory() {
@@ -992,11 +1017,15 @@
         : ((Array.isArray(directoryData.expenseHeads) && directoryData.expenseHeads.length > 0) ? directoryData.expenseHeads : DEFAULT_EXPENSE_HEADS);
       isLiveCoaLoaded = hasLive;
       coaLedgers = Array.isArray(directoryData.coaLedgers) ? directoryData.coaLedgers : [];
+
+      coaBankLedgers = Array.isArray(directoryData.coaBankLedgers) ? directoryData.coaBankLedgers : [];
       coaSubGroupMap = directoryData.coaSubGroupMap || {};
       coaLedgerMap = directoryData.coaLedgerMap || {};
 
       populateLedgerDatalist();
       populateCompanies();
+
+      updateContraAccountOptions();
     }
 
     function populateLedgerDatalist() {
@@ -1050,10 +1079,12 @@
         });
         if (company) {
           const matchedSegments = (directoryData.segments || []).filter(function(s) {
+            if (s.isOfficeBranch) return false;
             return String(s.company || "").toLowerCase() === company.toLowerCase();
           });
           matchedSegments.forEach(function(seg) {
             const u = String(seg.unitName || "").trim();
+            if (!/d\.b\.|m\.v\.|barge|vessel|ship|mssl-1/i.test(u)) return;
             if (u && !addedUnits[u.toLowerCase()]) {
               const opt = document.createElement("option");
               opt.value = u;
@@ -1095,7 +1126,8 @@
       sel.innerHTML = "";
       list.forEach(function(item) {
         const opt = document.createElement("option");
-          opt.value = item;
+
+        opt.value = item;
         opt.textContent = item;
         sel.appendChild(opt);
       });
@@ -1168,6 +1200,8 @@
       const empList = document.getElementById("employeeList");
       if (empList) empList.innerHTML = "";
       if (!directoryData || !unitName) {
+
+        updateContraAccountOptions();
         onEmployeeChange();
         return;
       }
@@ -1191,6 +1225,33 @@
         }
       });
       onEmployeeChange();
+
+      updateContraAccountOptions();
+    }
+
+    function updateContraAccountOptions() {
+      const modeSel = document.getElementById("paymentModeSelect");
+      const contraInp = document.getElementById("contraAccountInput");
+      const dl = document.getElementById("contraAccountList");
+      if (!modeSel || !contraInp || !dl) return;
+      const mode = modeSel.value;
+      const segVal = (document.getElementById("segmentSelect") && document.getElementById("segmentSelect").value || "").toLowerCase();
+
+      if (mode !== "Cash" && String(contraInp.value || "").toLowerCase().indexOf("cash in hand") === 0) {
+        contraInp.value = "";
+      }
+      if (mode === "Cash") {
+        contraInp.value = (segVal.indexOf("khulna") !== -1) ? "Cash in Hand - Khulna" : "Cash in Hand - Chittagong";
+        dl.innerHTML = '<option value="Cash in Hand - Chittagong"></option><option value="Cash in Hand - Khulna"></option><option value="Cash in Hand - Dhaka"></option>';
+      } else if (mode === "Bank") {
+        const bankList = (coaBankLedgers && coaBankLedgers.length > 0) ? coaBankLedgers : coaLedgers;
+        dl.innerHTML = bankList.map(function(l) { return '<option value="' + escapeAttr(l) + '"></option>'; }).join("");
+      } else if (mode === "Inter-Company A/C") {
+        const interList = ["MM Samdani Logistics Limited - Loan", "Gramsieco Limited - Loan", "Mohammadi Textile Mills Ltd - Loan"];
+        dl.innerHTML = interList.map(function(l) { return '<option value="' + escapeAttr(l) + '"></option>'; }).join("");
+      } else {
+        dl.innerHTML = coaLedgers.map(function(l) { return '<option value="' + escapeAttr(l) + '"></option>'; }).join("");
+      }
     }
 
     function onEmployeeChange() {
@@ -1785,6 +1846,9 @@
       const empSl = document.getElementById("empSlInput").value;
       const voucherDate = document.getElementById("voucherDate").value;
       const voucherType = getVoucherType();
+
+      const paymentMode = (document.getElementById("paymentModeSelect") && document.getElementById("paymentModeSelect").value) || "Cash";
+      const contraAccount = (document.getElementById("contraAccountInput") && document.getElementById("contraAccountInput").value || "").trim();
       const overallParticular = document.getElementById("overallParticular").value.trim();
 
       const yrMatch = String(voucherDate || "").match(/^(\d{4})-/);
@@ -1859,6 +1923,9 @@
         employeeSl: empSl,
         employeeName: empName,
         voucherType: voucherType,
+
+        paymentMode: paymentMode,
+        contraAccount: contraAccount,
         jobName: uniqueJobs.join(", ") || "General / Office Overhead",
         jobNames: uniqueJobs,
         date: voucherDate,
@@ -1966,6 +2033,9 @@
       recalcTotal();
       clearSignature();
       initDateDefault();
+
+      const pMode = document.getElementById("paymentModeSelect"); if (pMode) pMode.value = "Cash";
+      updateContraAccountOptions();
       hideAlert();
     }
 
